@@ -43,6 +43,19 @@
 .peran b{display:block;font:400 1.2rem var(--display)}
 .peran span{font-size:.93rem;color:#33463C}
 @media (max-width:860px){.peran{grid-template-columns:1fr}}
+#kontributor-kami h3{margin-top:2.4rem;padding-bottom:.6rem;border-bottom:2px solid var(--hutan)}
+.daftar-k{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.4rem;margin-top:1.4rem}
+.kartu-k{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:#fff;border:1px solid var(--garis);border-radius:6px;padding:1.2rem}
+.kartu-k h4{font:400 1.2rem/1.25 var(--display)}
+.kartu-k .peran-k{font-size:.85rem;color:var(--lumut);margin-top:.15rem}
+.kartu-k .cerita{font-size:.93rem;color:#33463C;margin-top:.5rem}
+.kartu-k .tautan{display:inline-block;font-size:.88rem;margin-top:.5rem}
+.kartu-k .foto{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#EAF4E4}
+.kartu-k .inisial{display:grid;place-items:center;font:400 1.4rem var(--display);color:var(--lumut)}
+.daftar-badan .kartu-k{grid-template-columns:1fr}
+.logo-badan{height:88px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--garis);padding-bottom:1rem}
+.logo-badan .logo{max-height:64px;max-width:200px;width:auto;object-fit:contain}
+.kosong-k{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -78,6 +91,7 @@
       <li><a href="#lahan">Tell us about bare or landslide-prone land</a></li>
       <li><a href="#kontributor">Sign up as a contributor</a></li>
       <li><a href="#kemitraan">Partnerships</a></li>
+      <li><a href="#kontributor-kami">Our contributors</a></li>
     </ul>
   </div>
 </section>
@@ -232,13 +246,26 @@
   </form>
 </section>
 
-<section class="wrap bab" id="kemitraan" style="border-bottom:0">
+<section class="wrap bab" id="kemitraan">
   <h2>Partnerships for businesses and organisations.</h2>
   <p class="lead">Planting partnerships, impact investment, buying forest products, or sharing data and expertise, with impact reports that anyone can check.</p>
   <div class="aksi">
     <a class="btn btn-garis" href="mailto:contribute@dareindo.com?subject=Partnership%20enquiry">Propose a Partnership</a>
     <a class="btn btn-garis" href="mailto:contribute@dareindo.com?subject=Organisation%20collaboration">Collaborate as an Organisation</a>
   </div>
+</section>
+
+<section class="wrap bab" id="kontributor-kami" style="border-bottom:0">
+  <h2>Our contributors.</h2>
+  <p class="lead">The people and organizations who have helped restore land with Dareindo, each with a short story of their contribution.</p>
+  <h3>Individuals</h3>
+  <ul class="daftar-k daftar-perorangan">
+      <li class="kosong-info kosong-k">No individual contributors are listed yet. Your name could be the first one here. <a class="tautan" href="#kontributor">Sign up as a contributor</a></li>
+  </ul>
+  <h3>Organizations</h3>
+  <ul class="daftar-k daftar-badan">
+      <li class="kosong-info kosong-k">No organizations are listed yet. Yours could be the first one here. <a class="tautan" href="#kemitraan">Propose a partnership</a></li>
+  </ul>
 </section>
 
 <section class="band gelap on-dark" id="peta">

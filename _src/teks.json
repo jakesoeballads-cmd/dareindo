@@ -3,6 +3,7 @@
     "nama_bahasa": "Bahasa Indonesia",
     "pilih_bahasa": "Pilih bahasa",
     "menu": {"akar_bambu": "Akar Bambu", "benih": "Benih", "transparansi": "Transparansi", "kontak": "Kontak", "kontribusi": "Kontribusi"},
+    "kontributor": {"perorangan": "Perorangan", "badan": "Badan dan organisasi", "kosong_perorangan": "Belum ada kontributor perorangan yang ditampilkan. Nama Anda bisa menjadi yang pertama di sini.", "kosong_badan": "Belum ada badan atau organisasi yang ditampilkan. Organisasi Anda bisa menjadi yang pertama di sini.", "ajak_perorangan": "Daftar sebagai kontributor", "ajak_badan": "Ajukan kemitraan", "kunjungi": "Kunjungi situs"},
     "tata_letak": {
       "ke_beranda": "Daya Reforestasi Indonesia, ke Beranda",
       "buka_menu": "Buka menu",
@@ -23,6 +24,7 @@
     "nama_bahasa": "English",
     "pilih_bahasa": "Choose language",
     "menu": {"akar_bambu": "Akar Bambu", "benih": "Benih", "transparansi": "Transparency", "kontak": "Contact", "kontribusi": "Contribute"},
+    "kontributor": {"perorangan": "Individuals", "badan": "Organizations", "kosong_perorangan": "No individual contributors are listed yet. Your name could be the first one here.", "kosong_badan": "No organizations are listed yet. Yours could be the first one here.", "ajak_perorangan": "Sign up as a contributor", "ajak_badan": "Propose a partnership", "kunjungi": "Visit website"},
     "tata_letak": {
       "ke_beranda": "Daya Reforestasi Indonesia, go to home page",
       "buka_menu": "Open menu",
@@ -43,6 +45,7 @@
     "nama_bahasa": "Deutsch",
     "pilih_bahasa": "Sprache wählen",
     "menu": {"akar_bambu": "Akar Bambu", "benih": "Benih", "transparansi": "Transparenz", "kontak": "Kontakt", "kontribusi": "Mitmachen"},
+    "kontributor": {"perorangan": "Einzelpersonen", "badan": "Organisationen", "kosong_perorangan": "Noch sind keine Einzelpersonen aufgeführt. Ihr Name könnte der erste hier sein.", "kosong_badan": "Noch sind keine Organisationen aufgeführt. Ihre könnte die erste hier sein.", "ajak_perorangan": "Als Mitwirkende registrieren", "ajak_badan": "Partnerschaft anfragen", "kunjungi": "Website besuchen"},
     "tata_letak": {
       "ke_beranda": "Daya Reforestasi Indonesia, zur Startseite",
       "buka_menu": "Menü öffnen",

@@ -1,0 +1,16 @@
+{
+  "_petunjuk": [
+    "Daftar kontributor yang tampil di halaman Kontribusi (bagian Kontributor kami).",
+    "Perorangan: nama, foto, peran (opsional), cerita singkat. Badan: nama, logo, tautan (opsional), cerita singkat.",
+    "Simpan foto/logo di assets/kontributor/ (foto persegi, minimal 400x400 piksel; logo SVG atau PNG berlatar transparan).",
+    "Teks peran dan cerita diisi per bahasa (id, en, de). Jika en/de kosong, teks bahasa Indonesia yang dipakai.",
+    "Tampilkan seseorang hanya dengan izin tertulis darinya, termasuk untuk fotonya.",
+    "Setelah mengubah file ini, jalankan: python3 _src/build.py",
+    "Contoh satu entri perorangan:",
+    {"nama": "Nama Lengkap", "foto": "assets/kontributor/nama-lengkap.jpg", "peran": {"id": "Relawan lapangan, Bandung", "en": "Field volunteer, Bandung", "de": "Freiwillige im Feld, Bandung"}, "cerita": {"id": "Satu sampai tiga kalimat tentang kontribusinya.", "en": "", "de": ""}},
+    "Contoh satu entri badan:",
+    {"nama": "Nama Organisasi", "logo": "assets/kontributor/nama-organisasi.svg", "tautan": "https://contoh.org", "cerita": {"id": "Satu sampai tiga kalimat tentang kerja samanya.", "en": "", "de": ""}}
+  ],
+  "perorangan": [],
+  "badan": []
+}
