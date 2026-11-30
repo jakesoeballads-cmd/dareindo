@@ -18,6 +18,8 @@ Gunakan {{base}} di depan tautan internal, misalnya href="{{base}}/benih/",
 agar tautan tetap di bahasa yang sama. Gaya dan skrip khusus halaman ada di
 style.css dan script.js di folder yang sama (dipakai semua bahasa).
 Teks menu, footer, dan teks di skrip ada di _src/teks.json dan assets/situs.js.
+Daftar "Kontributor kami" di halaman Kontribusi diisi dari _src/kontributor.json
+(petunjuk ada di dalam file itu).
 
 Mode Segera Hadir: selama SEGERA_HADIR = True, dareindo.com hanya menampilkan
 _src/segera-hadir.html (di / dan sebagai 404.html) dan semua halaman lain tidak
@@ -63,6 +65,34 @@ def menu(t, bahasa, halaman):
     return "\n".join(butir)
 
 
+def daftar_kontributor(bahasa):
+    """Kartu kontributor dari _src/kontributor.json untuk penanda {{kontributor}}."""
+    t = TEKS[bahasa]["kontributor"]
+    data = json.loads((SRC / "kontributor.json").read_text())
+    e = lambda teks: html.escape(teks or "", quote=True)
+    alih = lambda kolom: (kolom or {}).get(bahasa) or (kolom or {}).get("id", "") if isinstance(kolom, dict) else (kolom or "")
+
+    def gambar(jalur_berkas, kelas):
+        return f'<img class="{kelas}" src="/{e(jalur_berkas.lstrip("/"))}" alt="" loading="lazy">'
+
+    def kelompok(jenis, ajak_href):
+        butir = []
+        for k in data.get(jenis, []):
+            if jenis == "perorangan":
+                media = gambar(k["foto"], "foto") if k.get("foto") else '<span class="foto inisial" aria-hidden="true">' + e("".join(w[0] for w in k["nama"].split()[:2]).upper()) + "</span>"
+            else:
+                media = f'<div class="logo-badan">{gambar(k["logo"], "logo")}</div>' if k.get("logo") else ""
+            peran = f'<p class="peran-k">{e(alih(k.get("peran")))}</p>' if alih(k.get("peran")) else ""
+            cerita = f'<p class="cerita">{e(alih(k.get("cerita")))}</p>' if alih(k.get("cerita")) else ""
+            tautan = f'<a class="tautan" href="{e(k["tautan"])}" rel="noopener" target="_blank">{t["kunjungi"]}</a>' if k.get("tautan") else ""
+            butir.append(f'      <li class="kartu-k">{media}<div><h4>{e(k["nama"])}</h4>{peran}{cerita}{tautan}</div></li>')
+        if not butir:
+            butir.append(f'      <li class="kosong-info kosong-k">{t["kosong_" + jenis]} <a class="tautan" href="{ajak_href}">{t["ajak_" + jenis]}</a></li>')
+        return (f'  <h3>{t[jenis]}</h3>\n  <ul class="daftar-k daftar-{jenis}">\n' + "\n".join(butir) + "\n  </ul>")
+
+    return kelompok("perorangan", "#kontributor") + "\n" + kelompok("badan", "#kemitraan")
+
+
 def susun(halaman, bahasa):
     t = TEKS[bahasa]
     base = DASAR[bahasa]
@@ -85,7 +115,7 @@ def susun(halaman, bahasa):
         "{{alternatif}}": alternatif,
         "{{gaya}}": f"<style>\n{gaya}\n</style>\n" if gaya else "",
         "{{menu}}": menu(t, bahasa, halaman),
-        "{{isi}}": isi,
+        "{{isi}}": isi.replace("{{kontributor}}", daftar_kontributor(bahasa)) if "{{kontributor}}" in isi else isi,
         "{{skrip}}": f"<script>\n{skrip}\n</script>\n" if skrip else "",
     }
     for kunci, nilai in t["tata_letak"].items():

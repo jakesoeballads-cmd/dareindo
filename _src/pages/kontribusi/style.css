@@ -20,3 +20,16 @@
 .peran b{display:block;font:400 1.2rem var(--display)}
 .peran span{font-size:.93rem;color:#33463C}
 @media (max-width:860px){.peran{grid-template-columns:1fr}}
+#kontributor-kami h3{margin-top:2.4rem;padding-bottom:.6rem;border-bottom:2px solid var(--hutan)}
+.daftar-k{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.4rem;margin-top:1.4rem}
+.kartu-k{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:#fff;border:1px solid var(--garis);border-radius:6px;padding:1.2rem}
+.kartu-k h4{font:400 1.2rem/1.25 var(--display)}
+.kartu-k .peran-k{font-size:.85rem;color:var(--lumut);margin-top:.15rem}
+.kartu-k .cerita{font-size:.93rem;color:#33463C;margin-top:.5rem}
+.kartu-k .tautan{display:inline-block;font-size:.88rem;margin-top:.5rem}
+.kartu-k .foto{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#EAF4E4}
+.kartu-k .inisial{display:grid;place-items:center;font:400 1.4rem var(--display);color:var(--lumut)}
+.daftar-badan .kartu-k{grid-template-columns:1fr}
+.logo-badan{height:88px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--garis);padding-bottom:1rem}
+.logo-badan .logo{max-height:64px;max-width:200px;width:auto;object-fit:contain}
+.kosong-k{grid-column:1/-1}
