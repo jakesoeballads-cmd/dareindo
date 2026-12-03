@@ -119,6 +119,8 @@ footer{background:var(--hutan);color:#C9D4CA;padding-block:56px 32px;font-size:.
 /* Bagian berjudul samping */
 .bagian{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);padding-block:clamp(48px,7vw,88px);border-bottom:1px solid var(--garis)}
 .bagian:last-child{border-bottom:0}
+.bagian.tanpa-judul > div{grid-column:2}
+@media (max-width:860px){.bagian.tanpa-judul > div{grid-column:auto}}
 .bagian > div > * + *{margin-top:1rem}
 .bagian h2{font-size:clamp(1.7rem,3.2vw,2.4rem)}
 .gelap .bagian{border-color:#2C4237}
@@ -243,5 +245,3 @@ html .cerita .cerita-buku{filter:drop-shadow(0 10px 20px rgba(0,40,20,.15))}
 .tumpang-isi .lead{color:#E4ECE2}
 .tumpang-isi .sub{display:block;margin-top:.35rem;font-size:.95rem;font-weight:600;color:#D4E8CC;letter-spacing:.02em}
 
-/* Label untuk video/foto ilustrasi (bukan rekaman proyek Dareindo) */
-.label-ilustrasi{position:absolute;top:10px;right:10px;z-index:2;padding:3px 8px;border-radius:3px;background:rgba(8,22,13,.62);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.02em;pointer-events:none}
