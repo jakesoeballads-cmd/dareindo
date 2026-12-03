@@ -119,6 +119,8 @@ footer{background:var(--hutan);color:#C9D4CA;padding-block:56px 32px;font-size:.
 /* Bagian berjudul samping */
 .bagian{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);padding-block:clamp(48px,7vw,88px);border-bottom:1px solid var(--garis)}
 .bagian:last-child{border-bottom:0}
+.bagian.tanpa-judul > div{grid-column:2}
+@media (max-width:860px){.bagian.tanpa-judul > div{grid-column:auto}}
 .bagian > div > * + *{margin-top:1rem}
 .bagian h2{font-size:clamp(1.7rem,3.2vw,2.4rem)}
 .gelap .bagian{border-color:#2C4237}
