@@ -34,6 +34,11 @@ ROOT = SRC.parent
 BAHASA = ["id", "en", "de"]  # bahasa pertama tampil di akar situs (/)
 DASAR = {"id": "", "en": "/en", "de": "/de"}
 HALAMAN = ["beranda", "akar-bambu", "benih", "transparansi", "kontribusi", "kontak", "privasi", "syarat"]
+# Halaman internal untuk tim: hanya bahasa Indonesia, tidak ada di menu/footer,
+# dan diberi noindex agar tidak muncul di Google. Tetap bisa dibuka siapa pun yang
+# tahu alamatnya (GitHub Pages tidak bisa memakai kata sandi), jadi jangan taruh
+# data rahasia di sini.
+HALAMAN_INTERNAL = ["tim/jam-kerja"]
 DOMAIN = "https://dareindo.com"
 SEGERA_HADIR = False  # True: situs publik hanya menampilkan halaman Segera Hadir
 
@@ -60,7 +65,8 @@ def menu(t, bahasa, halaman):
     pilih = []
     for b in BAHASA:
         cur = ' aria-current="true"' if b == bahasa else ""
-        pilih.append(f'<a href="{DASAR[b]}{jalur(halaman)}" hreflang="{b}" lang="{b}"{cur} title="{TEKS[b]["nama_bahasa"]}">{b.upper()}</a>')
+        tuju = jalur(halaman) if halaman not in HALAMAN_INTERNAL or b == "id" else "/"
+        pilih.append(f'<a href="{DASAR[b]}{tuju}" hreflang="{b}" lang="{b}"{cur} title="{TEKS[b]["nama_bahasa"]}">{b.upper()}</a>')
     butir.append(f'      <li class="bahasa" aria-label="{t["pilih_bahasa"]}">{"".join(pilih)}</li>')
     return "\n".join(butir)
 
@@ -105,6 +111,8 @@ def susun(halaman, bahasa):
     alternatif = "\n".join(
         f'<link rel="alternate" hreflang="{b}" href="{DOMAIN}{DASAR[b]}{jalur(halaman)}">' for b in BAHASA
     ) + f'\n<link rel="alternate" hreflang="x-default" href="{DOMAIN}{jalur(halaman)}">'
+    if halaman in HALAMAN_INTERNAL:
+        alternatif = '<meta name="robots" content="noindex, nofollow">'
 
     keluaran = (SRC / "layout.html").read_text()
     pengganti = {
@@ -151,6 +159,15 @@ if __name__ == "__main__":
             berkas.parent.mkdir(parents=True, exist_ok=True)
             berkas.write_text(susun(halaman, bahasa))
             print("ditulis", berkas.relative_to(ROOT))
+    for halaman in HALAMAN_INTERNAL:
+        berkas = tujuan(halaman, "id")
+        if SEGERA_HADIR:
+            if berkas.exists():
+                berkas.unlink()
+            continue
+        berkas.parent.mkdir(parents=True, exist_ok=True)
+        berkas.write_text(susun(halaman, "id"))
+        print("ditulis", berkas.relative_to(ROOT), "(internal, noindex)")
     halaman_404 = ROOT / "404.html"
     if SEGERA_HADIR:
         for berkas in (ROOT / "index.html", halaman_404):
