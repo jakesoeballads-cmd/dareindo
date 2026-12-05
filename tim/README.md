@@ -1,0 +1,37 @@
+# Aplikasi tim Dareindo (dareindo.com/tim/)
+
+Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor anggota
+(jam kerja, tugas, laporan lapangan dengan foto, pengumuman, profil) dan menu admin
+(anggota tim, rekap jam + CSV). File di folder ini ditulis tangan, bukan hasil `_src/build.py`.
+
+- `index.html` halaman aplikasi (noindex, tidak ditautkan dari menu situs)
+- `aplikasi/aplikasi.js` tampilan, `aplikasi/data.js` lapisan data (Firebase atau demo)
+- `aplikasi/konfigurasi.js` konfigurasi Firebase. Kosong = mode demo (data di browser saja)
+- `aplikasi/firebase-sdk.js` SDK Firebase yang dibundel (firebase@13.4.0: app, auth, firestore)
+- `firestore.rules` aturan keamanan database
+
+## Menyiapkan Firebase (sekali saja)
+
+1. Buka https://console.firebase.google.com, buat proyek baru (Google Analytics boleh dimatikan). Paket gratis (Spark) cukup.
+2. **Authentication** > Get started > Sign-in method > aktifkan **Email/Password** (tanpa "Email link").
+3. **Authentication** > Settings > Authorized domains > tambahkan `dareindo.com`.
+4. **Firestore Database** > Create database > lokasi **asia-southeast2 (Jakarta)** > production mode.
+5. Firestore > tab **Rules** > hapus isinya, tempel seluruh isi `tim/firestore.rules`, lalu **Publish**.
+6. Project settings (ikon roda gigi) > General > Your apps > ikon Web `</>` > daftarkan aplikasi "Tim Dareindo"
+   (tanpa Hosting). Salin nilai `apiKey`, `authDomain`, `projectId`, `appId` ke `aplikasi/konfigurasi.js`.
+7. Akun admin pertama: Authentication > Users > **Add user** dengan email admin dan kata sandi. Salin **User UID**-nya.
+8. Firestore > Data > Start collection `anggota` > Document ID = User UID tadi, lalu tambahkan field:
+   `email` (string), `nama` (string), `peran` (string, "Admin"), `admin` (boolean, true), `aktif` (boolean, true).
+9. Opsional: Authentication > Templates > ubah bahasa email ke Bahasa Indonesia dan nama pengirim ke "Tim Dareindo".
+
+Setelah itu admin masuk di dareindo.com/tim/, lalu menambah anggota di menu **Anggota tim**.
+Anggota menerima email untuk membuat kata sandi sendiri. Tidak perlu akun Google atau akun lain.
+
+## Catatan
+
+- Siapa pun bisa membuat akun Firebase lewat API, tetapi tanpa dokumen `anggota/{uid}` yang dibuat admin
+  akun itu tidak bisa membaca data apa pun (lihat `firestore.rules`).
+- Foto laporan diperkecil (maks. 1280 px) dan disimpan di Firestore, bukan Cloud Storage, agar tetap di paket gratis.
+  Paket gratis: 1 GiB data, 50.000 baca dan 20.000 tulis per hari.
+- Menonaktifkan anggota memblokir akses datanya. Untuk menghapus akun login sepenuhnya, hapus di Authentication > Users.
+- Memperbarui SDK: `npm i firebase esbuild`, lalu bundel ulang ekspor yang dipakai di `data.js` ke `aplikasi/firebase-sdk.js`.

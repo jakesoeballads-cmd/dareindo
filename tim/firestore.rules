@@ -1,0 +1,70 @@
+// Aturan keamanan Firestore untuk aplikasi tim Dareindo (tim/).
+// Tempel seluruh isi file ini di Firebase Console > Firestore Database > Rules, lalu Publish.
+// Prinsip: hanya akun yang punya dokumen anggota/{uid} dengan aktif == true yang bisa membaca apa pun.
+// Akun yang mendaftar sendiri (tanpa dokumen anggota) tidak bisa melihat data apa pun.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function masuk() { return request.auth != null; }
+    function dokAnggota() { return /databases/$(database)/documents/anggota/$(request.auth.uid); }
+    function aktif() { return masuk() && exists(dokAnggota()) && get(dokAnggota()).data.aktif == true; }
+    function admin() { return aktif() && get(dokAnggota()).data.admin == true; }
+    function saya(uid) { return masuk() && request.auth.uid == uid; }
+    function teks(v, maks) { return v is string && v.size() <= maks; }
+
+    match /anggota/{uid} {
+      allow get: if admin() || saya(uid);
+      allow list: if admin();
+      allow create: if admin() && request.resource.data.admin == false;
+      // Admin boleh mengubah peran dan status aktif, tapi tidak bisa menjadikan orang lain admin dari aplikasi.
+      allow update: if (admin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'email']))
+                    || (aktif() && saya(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama', 'telepon'])
+                        && teks(request.resource.data.nama, 80) && teks(request.resource.data.telepon, 30));
+      allow delete: if false;
+
+      match /jam/{id} {
+        allow read: if admin() || (aktif() && saya(uid));
+        allow create, update: if aktif() && saya(uid)
+          && request.resource.data.mulai is int
+          && (request.resource.data.selesai == null || (request.resource.data.selesai is int
+              && request.resource.data.selesai > request.resource.data.mulai
+              && request.resource.data.selesai - request.resource.data.mulai <= 57600000))
+          && request.resource.data.mulai <= request.time.toMillis() + 60000
+          && teks(request.resource.data.catatan, 300);
+        allow delete: if aktif() && saya(uid);
+      }
+    }
+
+    match /tugas/{id} {
+      allow read: if admin() || (aktif() && (resource.data.untuk == request.auth.uid || resource.data.dibuat_oleh == request.auth.uid));
+      allow create: if aktif() && request.resource.data.dibuat_oleh == request.auth.uid
+        && (admin() || request.resource.data.untuk == request.auth.uid)
+        && teks(request.resource.data.judul, 140) && teks(request.resource.data.deskripsi, 2000);
+      allow update: if admin() || (aktif() && (resource.data.untuk == request.auth.uid || resource.data.dibuat_oleh == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['baru', 'dikerjakan', 'selesai']);
+      allow delete: if admin() || (aktif() && resource.data.dibuat_oleh == request.auth.uid);
+    }
+
+    match /laporan/{id} {
+      function pemilik() { return get(/databases/$(database)/documents/laporan/$(id)).data.user_id == request.auth.uid; }
+      allow read: if admin() || (aktif() && resource.data.user_id == request.auth.uid);
+      allow create: if aktif() && request.resource.data.user_id == request.auth.uid
+        && teks(request.resource.data.lokasi, 200) && teks(request.resource.data.isi, 5000)
+        && request.resource.data.jumlah_foto is int && request.resource.data.jumlah_foto <= 6;
+      allow update: if false;
+      allow delete: if admin() || (aktif() && resource.data.user_id == request.auth.uid);
+
+      match /foto/{n} {
+        allow read: if admin() || (aktif() && pemilik());
+        allow create: if aktif() && pemilik() && request.resource.data.data is string && request.resource.data.data.size() < 900000;
+        allow delete: if admin() || (aktif() && pemilik());
+      }
+    }
+
+    match /pengumuman/{id} {
+      allow read: if aktif();
+      allow create, update, delete: if admin();
+    }
+  }
+}
