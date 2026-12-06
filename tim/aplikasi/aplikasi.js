@@ -34,7 +34,15 @@ function h(tag, props, ...anak) {
 }
 let toastT;
 function toast(pesan) { const t = $("#toast"); t.textContent = pesan; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3500); }
+const GALAT_FIREBASE = {
+  "auth/invalid-credential": "Email atau kata sandi salah.", "auth/wrong-password": "Email atau kata sandi salah.", "auth/user-not-found": "Email atau kata sandi salah.",
+  "auth/invalid-email": "Format email tidak valid.", "auth/user-disabled": "Akun ini dinonaktifkan. Hubungi admin.",
+  "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.", "auth/weak-password": "Kata sandi terlalu lemah. Gunakan minimal 8 karakter.",
+  "auth/requires-recent-login": "Demi keamanan, keluar lalu masuk lagi sebelum mengganti kata sandi.", "auth/network-request-failed": "Tidak tersambung ke server. Periksa koneksi internet.",
+  "permission-denied": "Anda tidak punya akses untuk tindakan ini.", "unavailable": "Server sedang tidak bisa dihubungi. Coba lagi sebentar lagi.",
+};
 const pesanGalat = e => {
+  if (e && GALAT_FIREBASE[e.code]) return GALAT_FIREBASE[e.code];
   const m = (e && (e.message || e.error_description)) || "";
   if (/Invalid login credentials/i.test(m)) return "Email atau kata sandi salah.";
   if (/fetch|network/i.test(m)) return "Tidak tersambung ke server. Periksa koneksi internet.";

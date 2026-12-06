@@ -6,7 +6,7 @@ Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor 
 
 - `index.html` halaman aplikasi (noindex, tidak ditautkan dari menu situs)
 - `aplikasi/aplikasi.js` tampilan, `aplikasi/data.js` lapisan data (Firebase atau demo)
-- `aplikasi/konfigurasi.js` konfigurasi Firebase. Kosong = mode demo (data di browser saja)
+- `aplikasi/konfigurasi.js` konfigurasi Firebase. Proyek: dareindo-contributor-dashboard. apiKey kosong = mode demo
 - `aplikasi/firebase-sdk.js` SDK Firebase yang dibundel (firebase@13.4.0: app, auth, firestore)
 - `firestore.rules` aturan keamanan database
 
