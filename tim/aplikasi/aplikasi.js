@@ -54,7 +54,7 @@ const RUTE_ANGGOTA = [
   ["dasbor", "Beranda", "🏠"], ["jam", "Jam kerja", "⏱"], ["tugas", "Tugas", "✅"],
   ["laporan", "Laporan lapangan", "📍"], ["pengumuman", "Pengumuman", "📣"], ["profil", "Profil", "👤"],
 ];
-const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-rekap", "Rekap jam", "📊"]];
+const RUTE_ADMIN = [["admin-anggota", "Kontributor", "👥"], ["admin-rekap", "Rekap jam", "📊"]];
 
 async function mulai() {
   D = await buatData();
@@ -78,18 +78,18 @@ async function tampil() {
   catch (e) { isi.replaceChildren(h("div", { class: "info peringatan", text: pesanGalat(e) })); }
 }
 async function muatNama() { try { (await D.anggota.daftar()).forEach(a => nama.set(a.id, a)); } catch {} }
-const namaDari = id => (id === saya.id ? saya.nama : (nama.get(id) || {}).nama) || "Anggota";
+const namaDari = id => (id === saya.id ? saya.nama : (nama.get(id) || {}).nama) || "Kontributor";
 
 /* ------------------------------------------------------------ Sambutan & masuk */
 function merek() {
-  return h("a", { class: "merek", href: "#/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "Dareindo" }), h("span", { text: "Ruang kerja tim" })));
+  return h("a", { class: "merek", href: "#/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "dareindo" }), h("span", { text: "Ruang kerja kontributor" })));
 }
 function pitaDemo() { return D.demo ? h("div", { class: "pita-demo" }, "Mode demo: data hanya tersimpan di browser ini. Coba masuk dengan admin@dareindo.com, sandi demo1234.") : null; }
 function halamanSambutan() {
   return h("div", null, pitaDemo(), h("div", { class: "sambutan" },
-    h("div", { class: "gambar" }, h("h1", { text: "Selamat datang, tim Dareindo." }), h("p", { text: "Satu tempat untuk jam kerja, tugas, laporan lapangan, dan kabar terbaru dari tim." })),
+    h("div", { class: "gambar" }, h("h1", { text: "Selamat datang, kontributor dareindo." }), h("p", { text: "Satu tempat untuk jam kerja, tugas, laporan lapangan, dan kabar terbaru untuk kontributor." })),
     h("div", { class: "panel" }, merek(),
-      h("div", { style: "display:grid;gap:10px" }, h("h2", { text: "Ruang kerja internal" }), h("p", { class: "redup", text: "Khusus anggota tim PT Daya Reforestasi Indonesia: web developer, koordinator lapangan, HR, dan marketing." })),
+      h("div", { style: "display:grid;gap:10px" }, h("h2", { text: "Ruang kerja internal" }), h("p", { class: "redup", text: "Khusus kontributor PT Daya Reforestasi Indonesia: web developer, koordinator lapangan, HR, dan marketing." })),
       h("div", { class: "baris" }, h("a", { class: "tombol utama", href: "#/masuk", text: "Masuk" })),
       h("p", { class: "redup kecil" }, "Belum punya akun? Akun dibuat oleh admin. Hubungi ", h("a", { href: "mailto:admin@dareindo.com", text: "admin@dareindo.com" }), "."))));
 }
@@ -100,7 +100,7 @@ function halamanMasuk() {
   const tombol = h("button", { class: "utama", type: "submit", text: "Masuk" });
   const form = h("form", { class: "formulir", onsubmit: async ev => {
     ev.preventDefault(); galat.hidden = true; tombol.disabled = true;
-    try { saya = await D.masuk(email.value.trim(), sandi.value); if (!saya) throw new Error("Akun belum terdaftar sebagai anggota tim. Hubungi admin."); location.hash = "#/dasbor"; tampil(); }
+    try { saya = await D.masuk(email.value.trim(), sandi.value); if (!saya) throw new Error("Akun belum terdaftar sebagai kontributor. Hubungi admin."); location.hash = "#/dasbor"; tampil(); }
     catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
     finally { tombol.disabled = false; }
   } }, h("label", null, "Email", email), h("label", null, "Kata sandi", sandi), galat, tombol);
@@ -178,7 +178,7 @@ const HALAMAN = {
           i < 2 ? h("button", { class: "polos kecil", text: KOLOM[i + 1][1] + " →", onclick: async () => { await D.tugas.ubah(t.id, { status: KOLOM[i + 1][0] }); tampil(); } }) : null,
           saya.admin || t.dibuat_oleh === saya.id ? h("button", { class: "polos kecil bahaya", text: "Hapus", onclick: async () => { if (confirmHapus(this)) { await D.tugas.hapus(t.id); tampil(); } } }) : null));
     };
-    return [kepala("Tugas", saya.admin ? "Semua tugas tim." : "Tugas untuk Anda dan yang Anda buat.", h("button", { class: "utama", text: "+ Tugas baru", onclick: () => { formBaru.hidden = false; formBaru.querySelector("input").focus(); } })),
+    return [kepala("Tugas", saya.admin ? "Semua tugas kontributor." : "Tugas untuk Anda dan yang Anda buat.", h("button", { class: "utama", text: "+ Tugas baru", onclick: () => { formBaru.hidden = false; formBaru.querySelector("input").focus(); } })),
       formBaru,
       h("div", { class: "kolom-tugas" }, KOLOM.map(([k, label]) => { const isi = list.filter(t => t.status === k); return h("section", null, h("h3", null, label, " ", h("span", { class: "redup", text: "(" + isi.length + ")" })), isi.length ? isi.map(kartuTugas) : h("p", { class: "redup kecil", text: "Kosong." })); }))];
   },
@@ -206,7 +206,7 @@ const HALAMAN = {
           saya.admin || l.user_id === saya.id ? h("button", { class: "polos kecil bahaya", text: "Hapus", onclick: async () => { if (confirmHapus()) { await D.laporan.hapus(l.id); tampil(); } } }) : null),
         h("p", { style: "white-space:pre-wrap", text: l.isi }), foto);
     };
-    return [kepala("Laporan lapangan", saya.admin ? "Semua laporan dari tim." : "Laporan yang Anda kirim.", h("button", { class: "utama", text: "+ Laporan baru", onclick: () => (form.hidden = false) })),
+    return [kepala("Laporan lapangan", saya.admin ? "Semua laporan dari kontributor." : "Laporan yang Anda kirim.", h("button", { class: "utama", text: "+ Laporan baru", onclick: () => (form.hidden = false) })),
       form, list.length ? list.map(kartu) : h("p", { class: "kosong", text: "Belum ada laporan." })];
   },
 
@@ -215,8 +215,8 @@ const HALAMAN = {
     const form = saya.admin ? h("form", { class: "kotak formulir", onsubmit: async ev => {
       ev.preventDefault(); const f = new FormData(ev.target);
       await D.pengumuman.tambah({ judul: f.get("judul").trim(), isi: f.get("isi").trim() }); toast("Pengumuman dikirim."); tampil();
-    } }, h("h3", { text: "Pengumuman baru" }), h("label", null, "Judul", h("input", { name: "judul", required: true, maxlength: 140 })), h("label", null, "Isi", h("textarea", { name: "isi", required: true, maxlength: 4000 })), h("div", null, h("button", { class: "utama", text: "Kirim ke tim" }))) : null;
-    return [kepala("Pengumuman", "Kabar untuk seluruh tim."), form, list.length ? h("div", { class: "daftar" }, list.map(kartuPengumuman)) : h("p", { class: "kosong", text: "Belum ada pengumuman." })];
+    } }, h("h3", { text: "Pengumuman baru" }), h("label", null, "Judul", h("input", { name: "judul", required: true, maxlength: 140 })), h("label", null, "Isi", h("textarea", { name: "isi", required: true, maxlength: 4000 })), h("div", null, h("button", { class: "utama", text: "Kirim ke semua kontributor" }))) : null;
+    return [kepala("Pengumuman", "Kabar untuk seluruh kontributor."), form, list.length ? h("div", { class: "daftar" }, list.map(kartuPengumuman)) : h("p", { class: "kosong", text: "Belum ada pengumuman." })];
   },
 
   async profil() {
@@ -235,12 +235,12 @@ const HALAMAN = {
   async "admin-anggota"() {
     const list = await D.anggota.daftar(); nama.clear(); list.forEach(a => nama.set(a.id, a));
     const hasil = h("div", { class: "info", hidden: true });
-    const tampilSandi = (a, r) => { hasil.hidden = false; hasil.replaceChildren(h("b", { text: "Akun untuk " + a.email + " siap." }), h("br"), r && r.demo ? "Di mode demo tidak ada email yang dikirim. Anggota demo masuk dengan sandi demo1234." : "Email untuk membuat kata sandi sudah dikirim ke alamat itu. Minta anggota memeriksa kotak masuk dan folder spam."); };
+    const tampilSandi = (a, r) => { hasil.hidden = false; hasil.replaceChildren(h("b", { text: "Akun untuk " + a.email + " siap." }), h("br"), r && r.demo ? "Di mode demo tidak ada email yang dikirim. Kontributor demo masuk dengan sandi demo1234." : "Email untuk membuat kata sandi sudah dikirim ke alamat itu. Minta kontributor memeriksa kotak masuk dan folder spam."); };
     const form = h("form", { class: "kotak formulir", onsubmit: async ev => {
       ev.preventDefault(); const f = new FormData(ev.target); const isian = { email: f.get("email").trim().toLowerCase(), nama: f.get("nama").trim(), peran: f.get("peran") };
-      try { const r = await D.anggota.undang(isian); ev.target.reset(); toast("Anggota ditambahkan."); const segar = await HALAMAN["admin-anggota"](); $(".isi").replaceChildren(...segar); tampilSandi(isian, r); }
+      try { const r = await D.anggota.undang(isian); ev.target.reset(); toast("Kontributor ditambahkan."); const segar = await HALAMAN["admin-anggota"](); $(".isi").replaceChildren(...segar); tampilSandi(isian, r); }
       catch (e) { toast(pesanGalat(e)); }
-    } }, h("h3", { text: "Tambah anggota" }),
+    } }, h("h3", { text: "Tambah kontributor" }),
       h("div", { class: "dua" }, h("label", null, "Nama", h("input", { name: "nama", required: true })), h("label", null, "Email", h("input", { name: "email", type: "email", required: true })),
         h("label", null, "Peran", h("select", { name: "peran" }, PERAN.map(p => h("option", { text: p }))))),
       h("div", null, h("button", { class: "utama", text: "Buat akun" })));
@@ -250,8 +250,8 @@ const HALAMAN = {
       h("td", { class: "n" }, a.admin ? null : [
         h("button", { class: "polos kecil", text: "Kirim ulang email sandi", onclick: async () => { try { tampilSandi(a, await D.anggota.aturUlangSandi(a.id)); } catch (e) { toast(pesanGalat(e)); } } }),
         h("button", { class: "polos kecil" + (a.aktif ? " bahaya" : ""), text: a.aktif ? "Nonaktifkan" : "Aktifkan", onclick: async () => { await D.anggota.ubah(a.id, { aktif: !a.aktif }); toast(a.aktif ? "Akun dinonaktifkan. Datanya tetap tersimpan." : "Akun diaktifkan lagi."); tampil(); } })]));
-    return [kepala("Anggota tim", "Hanya admin yang bisa membuat akun. Anggota menerima email untuk membuat kata sandinya sendiri, lalu masuk dengan email dan sandi itu."), form, hasil,
-      h("div", { class: "tabelwrap" }, h("table", null, h("thead", null, h("tr", null, h("th", { text: "Anggota" }), h("th", { text: "Peran" }), h("th", { class: "n", text: "Aksi" }))), h("tbody", null, list.map(baris))))];
+    return [kepala("Kontributor", "Hanya admin yang bisa membuat akun. Kontributor menerima email untuk membuat kata sandinya sendiri, lalu masuk dengan email dan sandi itu."), form, hasil,
+      h("div", { class: "tabelwrap" }, h("table", null, h("thead", null, h("tr", null, h("th", { text: "Kontributor" }), h("th", { text: "Peran" }), h("th", { class: "n", text: "Aksi" }))), h("tbody", null, list.map(baris))))];
   },
 
   async "admin-rekap"() {
@@ -278,7 +278,7 @@ const HALAMAN = {
             : h("tr", null, h("td", { colspan: 9, class: "redup", style: "text-align:center;padding:20px", text: "Belum ada jam tercatat pada minggu ini." }))))));
     };
     await render();
-    return [kepala("Rekap jam", "Total jam per anggota, Senin sampai Minggu, WIB."), wadah];
+    return [kepala("Rekap jam", "Total jam per kontributor, Senin sampai Minggu, WIB."), wadah];
   },
 };
 
