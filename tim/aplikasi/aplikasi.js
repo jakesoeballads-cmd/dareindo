@@ -82,12 +82,12 @@ const namaDari = id => (id === saya.id ? saya.nama : (nama.get(id) || {}).nama) 
 
 /* ------------------------------------------------------------ Sambutan & masuk */
 function merek() {
-  return h("a", { class: "merek", href: "#/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "Dareindo" }), h("span", { text: "Ruang kerja kontributor" })));
+  return h("a", { class: "merek", href: "#/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "dareindo" }), h("span", { text: "Ruang kerja kontributor" })));
 }
 function pitaDemo() { return D.demo ? h("div", { class: "pita-demo" }, "Mode demo: data hanya tersimpan di browser ini. Coba masuk dengan admin@dareindo.com, sandi demo1234.") : null; }
 function halamanSambutan() {
   return h("div", null, pitaDemo(), h("div", { class: "sambutan" },
-    h("div", { class: "gambar" }, h("h1", { text: "Selamat datang, kontributor Dareindo." }), h("p", { text: "Satu tempat untuk jam kerja, tugas, laporan lapangan, dan kabar terbaru untuk kontributor." })),
+    h("div", { class: "gambar" }, h("h1", { text: "Selamat datang, kontributor dareindo." }), h("p", { text: "Satu tempat untuk jam kerja, tugas, laporan lapangan, dan kabar terbaru untuk kontributor." })),
     h("div", { class: "panel" }, merek(),
       h("div", { style: "display:grid;gap:10px" }, h("h2", { text: "Ruang kerja internal" }), h("p", { class: "redup", text: "Khusus kontributor PT Daya Reforestasi Indonesia: web developer, koordinator lapangan, HR, dan marketing." })),
       h("div", { class: "baris" }, h("a", { class: "tombol utama", href: "#/masuk", text: "Masuk" })),
