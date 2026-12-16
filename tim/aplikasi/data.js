@@ -38,7 +38,7 @@ async function dataFirebase() {
     async masuk(email, sandi) {
       await F.signInWithEmailAndPassword(auth, email, sandi);
       const p = await muatProfil();
-      if (!p) { await F.signOut(auth); throw new Error("Email ini belum didaftarkan admin sebagai anggota tim."); }
+      if (!p) { await F.signOut(auth); throw new Error("Email ini belum didaftarkan admin sebagai kontributor."); }
       if (p.aktif === false) { await F.signOut(auth); throw new Error("Akun ini sudah dinonaktifkan. Hubungi admin."); }
       return p;
     },
