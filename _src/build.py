@@ -56,7 +56,7 @@ def baca_halaman(halaman, bahasa):
 
 # Bidang di dropdown tombol Kontribusi. Label ada di teks.json ("bidang"),
 # kotak centangnya di formulir kontributor (data-bidang).
-BIDANG = ["reforestasi", "agroforestri", "keberlanjutan", "teknologi", "erp", "saas", "lainnya"]
+BIDANG = ["reforestasi", "agroforestri", "keberlanjutan", "teknologi", "pemetaan", "riset", "hukum", "keuangan", "komunikasi", "masyarakat", "kemitraan", "lapangan", "lainnya"]
 
 
 def menu(t, bahasa, halaman):
