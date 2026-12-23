@@ -166,12 +166,53 @@ description: Ikut memulihkan lahan bersama Dareindo: beri tahu kami lahan gundul
     </div>
     <div class="kolom">
       <span class="judul-kolom" id="judul-bidang">Bentuk kontribusi yang Anda minati</span>
-      <div class="pilihan" role="group" aria-labelledby="judul-bidang">
-        <label><input type="checkbox" name="bidang" value="Menanam dan merawat lahan"> Menanam dan merawat lahan</label>
-        <label><input type="checkbox" name="bidang" value="Survei dan pemetaan"> Survei dan pemetaan</label>
-        <label><input type="checkbox" name="bidang" value="Berbagi keahlian"> Berbagi keahlian</label>
-        <label><input type="checkbox" name="bidang" value="Foto, video, dan tulisan"> Foto, video, dan tulisan</label>
-        <label><input type="checkbox" name="bidang" value="Menghubungkan dengan warga atau komunitas"> Menghubungkan dengan warga atau komunitas</label>
+      <p class="catatan" id="bentuk-kosong" style="margin:0">Centang bidang keahlian di atas, lalu pilihan bentuk kontribusi yang sesuai akan muncul di sini.</p>
+      <div class="pilihan" role="group" aria-labelledby="judul-bidang" id="pilihan-bentuk">
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Menanam dan merawat bibit"> Menanam dan merawat bibit</label>
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Pembibitan dan persemaian"> Pembibitan dan persemaian</label>
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Memantau pertumbuhan pohon"> Memantau pertumbuhan pohon</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Merancang pola tanam campuran"> Merancang pola tanam campuran</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Mendampingi petani"> Mendampingi petani</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Mengolah hasil hutan bukan kayu"> Mengolah hasil hutan bukan kayu</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Menghitung karbon dan dampak"> Menghitung karbon dan dampak</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Menyusun laporan keberlanjutan"> Menyusun laporan keberlanjutan</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Pengelolaan air dan tanah"> Pengelolaan air dan tanah</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Membangun situs dan aplikasi"> Membangun situs dan aplikasi</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Sistem data dan otomatisasi"> Sistem data dan otomatisasi</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Perangkat lunak pengelolaan usaha"> Perangkat lunak pengelolaan usaha</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Survei lahan"> Survei lahan</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Pemetaan dengan drone dan citra satelit"> Pemetaan dengan drone dan citra satelit</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Analisis data spasial"> Analisis data spasial</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Penelitian lapangan"> Penelitian lapangan</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Pelatihan dan lokakarya"> Pelatihan dan lokakarya</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Pendidikan lingkungan di sekolah"> Pendidikan lingkungan di sekolah</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Status lahan dan perizinan"> Status lahan dan perizinan</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Menyusun perjanjian"> Menyusun perjanjian</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Pendampingan hukum untuk warga"> Pendampingan hukum untuk warga</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Pembukuan dan pemeriksaan Buku Kas"> Pembukuan dan pemeriksaan Buku Kas</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Perencanaan keuangan proyek"> Perencanaan keuangan proyek</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Pajak dan pelaporan"> Pajak dan pelaporan</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Foto dan video"> Foto dan video</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Tulisan dan media sosial"> Tulisan dan media sosial</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Desain grafis"> Desain grafis</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Menghubungkan dengan warga atau komunitas"> Menghubungkan dengan warga atau komunitas</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Mendampingi kelompok warga"> Mendampingi kelompok warga</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Pelatihan keterampilan warga"> Pelatihan keterampilan warga</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Mencari mitra dan donatur"> Mencari mitra dan donatur</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Menyusun proposal pendanaan"> Menyusun proposal pendanaan</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Menghubungkan dengan program tanggung jawab sosial perusahaan"> Menghubungkan dengan program tanggung jawab sosial perusahaan</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Mengangkut bibit dan peralatan"> Mengangkut bibit dan peralatan</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Mengatur kegiatan lapangan"> Mengatur kegiatan lapangan</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Membantu saat penanaman"> Membantu saat penanaman</label>
+        <label data-untuk="lainnya" hidden><input type="checkbox" name="bidang" value="Bentuk lain, saya ceritakan di bawah"> Bentuk lain, saya ceritakan di bawah</label>
+      </div>
+    </div>
+    <div class="kolom">
+      <span class="judul-kolom" id="judul-status">Anda tertarik sebagai</span>
+      <div class="pilihan" role="radiogroup" aria-labelledby="judul-status">
+        <label><input type="radio" name="status" value="Sukarelawan (tanpa bayaran)" data-status="sukarelawan"> Sukarelawan (tanpa bayaran)</label>
+        <label><input type="radio" name="status" value="Kontributor berbayar" data-status="berbayar"> Kontributor berbayar</label>
+        <label><input type="radio" name="status" value="Keduanya bisa" data-status="keduanya"> Keduanya bisa</label>
       </div>
     </div>
     <div class="kolom"><label for="k-pesan">Ceritakan sedikit tentang Anda (opsional)</label><textarea id="k-pesan"></textarea></div>
