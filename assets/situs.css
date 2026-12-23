@@ -70,7 +70,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,26,18,.95);color:var(
 .tarik>.btn svg{transition:transform .2s}
 .tarik.buka>.btn svg{transform:rotate(180deg)}
 .tarik-isi{display:none;position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:250px;list-style:none;margin:0;padding:8px;background:#fff;color:var(--hutan);border:1px solid var(--pita-garis,#C9DEC0);border-radius:14px;box-shadow:0 14px 34px rgba(20,48,28,.16)}
-.tarik.buka .tarik-isi{display:block}
+.tarik.buka .tarik-isi{display:grid;grid-template-columns:1fr 1fr;column-gap:4px;width:max-content}
+.tarik-judul,.tarik-semua{grid-column:1/-1}
 .menu .tarik-isi a{display:block;padding:.65rem .8rem;border-radius:8px;font-size:.95rem;color:var(--hutan);box-shadow:none}
 .menu .tarik-isi a:hover,.menu .tarik-isi a:focus-visible{background:var(--pita,#EAF4E4);color:var(--hutan)}
 .tarik-judul{padding:.4rem .8rem .5rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5E7565}
@@ -79,6 +80,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,26,18,.95);color:var(
 @media (max-width:860px){
   .tarik>.btn{width:100%;justify-content:space-between;margin-top:14px}
   .tarik-isi{position:static;min-width:0;margin-top:8px;box-shadow:none}
+  .tarik.buka .tarik-isi{grid-template-columns:1fr;width:auto}
   .menu .tarik-isi a{border-bottom:0;padding:.8rem .8rem}
 }
 
