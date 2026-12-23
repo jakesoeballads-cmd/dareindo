@@ -71,9 +71,26 @@ formKontributor.addEventListener('submit', e => {
     [label('k-domisili'), $('k-domisili').value],
     [$('judul-keahlian').textContent, keahlian],
     [$('judul-bidang').textContent, bidang],
+    [$('judul-status').textContent, formKontributor.querySelector('[name=status]:checked')?.value || ''],
     [label('k-pesan'), $('k-pesan').value],
   ]));
 });
+
+/* Bentuk kontribusi mengikuti bidang keahlian yang dicentang. */
+const aturBentuk = () => {
+  const dipilih = new Set([...formKontributor.querySelectorAll('[name=keahlian]:checked')].map(c => c.dataset.bidang));
+  const tampil = new Set();
+  formKontributor.querySelectorAll('#pilihan-bentuk label').forEach(l => {
+    const input = l.querySelector('input');
+    /* Bentuk yang sama di dua bidang cukup tampil sekali. */
+    const muncul = dipilih.has(l.dataset.untuk) && !tampil.has(input.value);
+    if (muncul) tampil.add(input.value);
+    l.hidden = !muncul;
+    if (!muncul) input.checked = false;
+  });
+  $('bentuk-kosong').hidden = tampil.size > 0;
+};
+formKontributor.querySelectorAll('[name=keahlian]').forEach(c => c.addEventListener('change', aturBentuk));
 
 /* Datang dari dropdown "Kontribusi" di menu: centang bidang yang dipilih. */
 const bidangDipilih = new URLSearchParams(location.search).get('bidang');
@@ -83,3 +100,4 @@ if (kotakBidang) {
   /* Gulir ke pilihan bidang setelah gambar dan video selesai dimuat, supaya posisinya tidak bergeser. */
   addEventListener('load', () => kotakBidang.closest('.kolom').scrollIntoView({ block: 'center' }));
 }
+aturBentuk();

@@ -56,6 +56,7 @@
 .logo-badan{height:88px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--garis);padding-bottom:1rem}
 .logo-badan .logo{max-height:64px;max-width:200px;width:auto;object-fit:contain}
 .kosong-k{grid-column:1/-1}
+.pilihan label[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -247,12 +248,53 @@
     </div>
     <div class="kolom">
       <span class="judul-kolom" id="judul-bidang">Wie Sie helfen möchten</span>
-      <div class="pilihan" role="group" aria-labelledby="judul-bidang">
-        <label><input type="checkbox" name="bidang" value="Pflanzen und Pflege"> Pflanzen und Pflege</label>
-        <label><input type="checkbox" name="bidang" value="Erkundung und Kartierung"> Erkundung und Kartierung</label>
-        <label><input type="checkbox" name="bidang" value="Fachwissen teilen"> Fachwissen teilen</label>
-        <label><input type="checkbox" name="bidang" value="Fotos, Videos und Texte"> Fotos, Videos und Texte</label>
-        <label><input type="checkbox" name="bidang" value="Kontakte zu Anwohnern oder Gruppen"> Kontakte zu Anwohnern oder Gruppen</label>
+      <p class="catatan" id="bentuk-kosong" style="margin:0">Kreuzen Sie oben ein Fachgebiet an, dann erscheinen hier passende Möglichkeiten.</p>
+      <div class="pilihan" role="group" aria-labelledby="judul-bidang" id="pilihan-bentuk">
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Setzlinge pflanzen und pflegen"> Setzlinge pflanzen und pflegen</label>
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Baumschule und Anzucht"> Baumschule und Anzucht</label>
+        <label data-untuk="reforestasi" hidden><input type="checkbox" name="bidang" value="Baumwachstum beobachten"> Baumwachstum beobachten</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Mischpflanzungen planen"> Mischpflanzungen planen</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Landwirte begleiten"> Landwirte begleiten</label>
+        <label data-untuk="agroforestri" hidden><input type="checkbox" name="bidang" value="Nichtholz-Waldprodukte verarbeiten"> Nichtholz-Waldprodukte verarbeiten</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Kohlenstoff und Wirkung messen"> Kohlenstoff und Wirkung messen</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Nachhaltigkeitsberichte erstellen"> Nachhaltigkeitsberichte erstellen</label>
+        <label data-untuk="keberlanjutan" hidden><input type="checkbox" name="bidang" value="Wasser- und Bodenmanagement"> Wasser- und Bodenmanagement</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Websites und Apps entwickeln"> Websites und Apps entwickeln</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Datensysteme und Automatisierung"> Datensysteme und Automatisierung</label>
+        <label data-untuk="teknologi" hidden><input type="checkbox" name="bidang" value="Software für Unternehmensführung"> Software für Unternehmensführung</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Geländeerkundung"> Geländeerkundung</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Kartierung mit Drohnen und Satellitenbildern"> Kartierung mit Drohnen und Satellitenbildern</label>
+        <label data-untuk="pemetaan" hidden><input type="checkbox" name="bidang" value="Analyse von Geodaten"> Analyse von Geodaten</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Feldforschung"> Feldforschung</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Schulungen und Workshops"> Schulungen und Workshops</label>
+        <label data-untuk="riset" hidden><input type="checkbox" name="bidang" value="Umweltbildung an Schulen"> Umweltbildung an Schulen</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Landstatus und Genehmigungen"> Landstatus und Genehmigungen</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Verträge entwerfen"> Verträge entwerfen</label>
+        <label data-untuk="hukum" hidden><input type="checkbox" name="bidang" value="Rechtsbeistand für Anwohner"> Rechtsbeistand für Anwohner</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Buchhaltung und Prüfung des Kassenbuchs"> Buchhaltung und Prüfung des Kassenbuchs</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Finanzplanung für Projekte"> Finanzplanung für Projekte</label>
+        <label data-untuk="keuangan" hidden><input type="checkbox" name="bidang" value="Steuern und Berichtswesen"> Steuern und Berichtswesen</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Fotos und Videos"> Fotos und Videos</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Texte und soziale Medien"> Texte und soziale Medien</label>
+        <label data-untuk="komunikasi" hidden><input type="checkbox" name="bidang" value="Grafikdesign"> Grafikdesign</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Kontakte zu Anwohnern oder Gruppen"> Kontakte zu Anwohnern oder Gruppen</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Gemeinschaftsgruppen begleiten"> Gemeinschaftsgruppen begleiten</label>
+        <label data-untuk="masyarakat" hidden><input type="checkbox" name="bidang" value="Fortbildung für Anwohner"> Fortbildung für Anwohner</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Partner und Förderer finden"> Partner und Förderer finden</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Förderanträge schreiben"> Förderanträge schreiben</label>
+        <label data-untuk="kemitraan" hidden><input type="checkbox" name="bidang" value="Kontakte zu Programmen für unternehmerische Verantwortung"> Kontakte zu Programmen für unternehmerische Verantwortung</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Setzlinge und Werkzeug transportieren"> Setzlinge und Werkzeug transportieren</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Feldeinsätze koordinieren"> Feldeinsätze koordinieren</label>
+        <label data-untuk="lapangan" hidden><input type="checkbox" name="bidang" value="Bei Pflanzaktionen helfen"> Bei Pflanzaktionen helfen</label>
+        <label data-untuk="lainnya" hidden><input type="checkbox" name="bidang" value="Etwas anderes, unten beschrieben"> Etwas anderes, unten beschrieben</label>
+      </div>
+    </div>
+    <div class="kolom">
+      <span class="judul-kolom" id="judul-status">Sie möchten mitmachen als</span>
+      <div class="pilihan" role="radiogroup" aria-labelledby="judul-status">
+        <label><input type="radio" name="status" value="Ehrenamtlich (unbezahlt)" data-status="sukarelawan"> Ehrenamtlich (unbezahlt)</label>
+        <label><input type="radio" name="status" value="Bezahlte Mitarbeit" data-status="berbayar"> Bezahlte Mitarbeit</label>
+        <label><input type="radio" name="status" value="Beides ist möglich" data-status="keduanya"> Beides ist möglich</label>
       </div>
     </div>
     <div class="kolom"><label for="k-pesan">Ein paar Worte über Sie (optional)</label><textarea id="k-pesan"></textarea></div>
@@ -403,9 +445,26 @@ formKontributor.addEventListener('submit', e => {
     [label('k-domisili'), $('k-domisili').value],
     [$('judul-keahlian').textContent, keahlian],
     [$('judul-bidang').textContent, bidang],
+    [$('judul-status').textContent, formKontributor.querySelector('[name=status]:checked')?.value || ''],
     [label('k-pesan'), $('k-pesan').value],
   ]));
 });
+
+/* Bentuk kontribusi mengikuti bidang keahlian yang dicentang. */
+const aturBentuk = () => {
+  const dipilih = new Set([...formKontributor.querySelectorAll('[name=keahlian]:checked')].map(c => c.dataset.bidang));
+  const tampil = new Set();
+  formKontributor.querySelectorAll('#pilihan-bentuk label').forEach(l => {
+    const input = l.querySelector('input');
+    /* Bentuk yang sama di dua bidang cukup tampil sekali. */
+    const muncul = dipilih.has(l.dataset.untuk) && !tampil.has(input.value);
+    if (muncul) tampil.add(input.value);
+    l.hidden = !muncul;
+    if (!muncul) input.checked = false;
+  });
+  $('bentuk-kosong').hidden = tampil.size > 0;
+};
+formKontributor.querySelectorAll('[name=keahlian]').forEach(c => c.addEventListener('change', aturBentuk));
 
 /* Datang dari dropdown "Kontribusi" di menu: centang bidang yang dipilih. */
 const bidangDipilih = new URLSearchParams(location.search).get('bidang');
@@ -415,6 +474,7 @@ if (kotakBidang) {
   /* Gulir ke pilihan bidang setelah gambar dan video selesai dimuat, supaya posisinya tidak bergeser. */
   addEventListener('load', () => kotakBidang.closest('.kolom').scrollIntoView({ block: 'center' }));
 }
+aturBentuk();
 </script>
 </body>
 </html>
