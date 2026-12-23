@@ -74,7 +74,7 @@
       <li><a href="/en/benih/">Benih</a></li>
       <li><a href="/en/transparansi/">Transparency</a></li>
       <li><a href="/en/kontak/">Contact</a></li>
-      <li><a class="btn btn-utama" href="/en/kontribusi/" aria-current="page">Contribute</a></li>
+      <li class="tarik"><button type="button" class="btn btn-utama" aria-expanded="false" aria-controls="tarik-bidang" aria-current="page">Contribute<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul class="tarik-isi" id="tarik-bidang" aria-label="Choose your field"><li class="tarik-judul" aria-hidden="true">Choose your field</li><li><a href="/en/kontribusi/?bidang=reforestasi#kontributor">Reforestation</a></li><li><a href="/en/kontribusi/?bidang=agroforestri#kontributor">Agroforestry</a></li><li><a href="/en/kontribusi/?bidang=keberlanjutan#kontributor">Sustainability</a></li><li><a href="/en/kontribusi/?bidang=teknologi#kontributor">Technology</a></li><li><a href="/en/kontribusi/?bidang=erp#kontributor">ERP</a></li><li><a href="/en/kontribusi/?bidang=saas#kontributor">SaaS</a></li><li><a href="/en/kontribusi/?bidang=lainnya#kontributor">Other fields</a></li><li class="tarik-semua"><a href="/en/kontribusi/">All ways to contribute</a></li></ul></li>
       <li class="bahasa" aria-label="Choose language"><a href="/kontribusi/" hreflang="id" lang="id" title="Bahasa Indonesia">ID</a><a href="/en/kontribusi/" hreflang="en" lang="en" aria-current="true" title="English">EN</a><a href="/de/kontribusi/" hreflang="de" lang="de" title="Deutsch">DE</a></li>
     </ul>
   </div>
@@ -228,7 +228,19 @@
       <div class="kolom"><label for="k-domisili">Where you live</label><input type="text" id="k-domisili" placeholder="City or regency, province / country"></div>
     </div>
     <div class="kolom">
-      <span class="judul-kolom" id="judul-bidang">I would like to help with</span>
+      <span class="judul-kolom" id="judul-keahlian">Your field</span>
+      <div class="pilihan" role="group" aria-labelledby="judul-keahlian">
+        <label><input type="checkbox" name="keahlian" value="Reforestation" data-bidang="reforestasi"> Reforestation</label>
+        <label><input type="checkbox" name="keahlian" value="Agroforestry" data-bidang="agroforestri"> Agroforestry</label>
+        <label><input type="checkbox" name="keahlian" value="Sustainability" data-bidang="keberlanjutan"> Sustainability</label>
+        <label><input type="checkbox" name="keahlian" value="Technology" data-bidang="teknologi"> Technology</label>
+        <label><input type="checkbox" name="keahlian" value="ERP" data-bidang="erp"> ERP</label>
+        <label><input type="checkbox" name="keahlian" value="SaaS" data-bidang="saas"> SaaS</label>
+        <label><input type="checkbox" name="keahlian" value="Other fields" data-bidang="lainnya"> Other fields</label>
+      </div>
+    </div>
+    <div class="kolom">
+      <span class="judul-kolom" id="judul-bidang">How you would like to help</span>
       <div class="pilihan" role="group" aria-labelledby="judul-bidang">
         <label><input type="checkbox" name="bidang" value="Planting and tending land"> Planting and tending land</label>
         <label><input type="checkbox" name="bidang" value="Surveys and mapping"> Surveys and mapping</label>
@@ -376,16 +388,27 @@ formKontributor.addEventListener('submit', e => {
     $('k-galat').textContent = t('isi_nama_email'); $('k-galat').hidden = false; return;
   }
   $('k-galat').hidden = true;
+  const keahlian = [...formKontributor.querySelectorAll('[name=keahlian]:checked')].map(c => c.value).join(', ');
   const bidang = [...formKontributor.querySelectorAll('[name=bidang]:checked')].map(c => c.value).join(', ');
   kirimEmail(formKontributor.dataset.judul + ': ' + $('k-nama').value.trim(), susun([
     [label('k-nama'), $('k-nama').value],
     [label('k-email'), $('k-email').value],
     [label('k-telepon'), $('k-telepon').value],
     [label('k-domisili'), $('k-domisili').value],
+    [$('judul-keahlian').textContent, keahlian],
     [$('judul-bidang').textContent, bidang],
     [label('k-pesan'), $('k-pesan').value],
   ]));
 });
+
+/* Datang dari dropdown "Kontribusi" di menu: centang bidang yang dipilih. */
+const bidangDipilih = new URLSearchParams(location.search).get('bidang');
+const kotakBidang = bidangDipilih && formKontributor.querySelector(`[data-bidang="${CSS.escape(bidangDipilih)}"]`);
+if (kotakBidang) {
+  kotakBidang.checked = true;
+  /* Gulir ke pilihan bidang setelah gambar dan video selesai dimuat, supaya posisinya tidak bergeser. */
+  addEventListener('load', () => kotakBidang.closest('.kolom').scrollIntoView({ block: 'center' }));
+}
 </script>
 </body>
 </html>

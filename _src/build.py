@@ -54,6 +54,11 @@ def baca_halaman(halaman, bahasa):
     return meta, isi.strip("\n")
 
 
+# Bidang di dropdown tombol Kontribusi. Label ada di teks.json ("bidang"),
+# kotak centangnya di formulir kontributor (data-bidang).
+BIDANG = ["reforestasi", "agroforestri", "keberlanjutan", "teknologi", "erp", "saas", "lainnya"]
+
+
 def menu(t, bahasa, halaman):
     base = DASAR[bahasa]
     butir = []
@@ -61,7 +66,17 @@ def menu(t, bahasa, halaman):
         cur = ' aria-current="page"' if halaman == slug else ""
         butir.append(f'      <li><a href="{base}/{slug}/"{cur}>{t["menu"][kunci]}</a></li>')
     cur = ' aria-current="page"' if halaman == "kontribusi" else ""
-    butir.append(f'      <li><a class="btn btn-utama" href="{base}/kontribusi/"{cur}>{t["menu"]["kontribusi"]}</a></li>')
+    bd = t["bidang"]
+    pilihan_bidang = "".join(
+        f'<li><a href="{base}/kontribusi/?bidang={k}#kontributor">{bd[k]}</a></li>'
+        for k in BIDANG
+    )
+    butir.append(
+        f'      <li class="tarik"><button type="button" class="btn btn-utama" aria-expanded="false" aria-controls="tarik-bidang"{cur}>'
+        f'{t["menu"]["kontribusi"]}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+        f'<ul class="tarik-isi" id="tarik-bidang" aria-label="{bd["judul"]}"><li class="tarik-judul" aria-hidden="true">{bd["judul"]}</li>{pilihan_bidang}'
+        f'<li class="tarik-semua"><a href="{base}/kontribusi/">{bd["semua"]}</a></li></ul></li>'
+    )
     pilih = []
     for b in BAHASA:
         cur = ' aria-current="true"' if b == bahasa else ""
