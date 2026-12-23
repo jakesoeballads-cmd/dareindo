@@ -62,13 +62,24 @@ formKontributor.addEventListener('submit', e => {
     $('k-galat').textContent = t('isi_nama_email'); $('k-galat').hidden = false; return;
   }
   $('k-galat').hidden = true;
+  const keahlian = [...formKontributor.querySelectorAll('[name=keahlian]:checked')].map(c => c.value).join(', ');
   const bidang = [...formKontributor.querySelectorAll('[name=bidang]:checked')].map(c => c.value).join(', ');
   kirimEmail(formKontributor.dataset.judul + ': ' + $('k-nama').value.trim(), susun([
     [label('k-nama'), $('k-nama').value],
     [label('k-email'), $('k-email').value],
     [label('k-telepon'), $('k-telepon').value],
     [label('k-domisili'), $('k-domisili').value],
+    [$('judul-keahlian').textContent, keahlian],
     [$('judul-bidang').textContent, bidang],
     [label('k-pesan'), $('k-pesan').value],
   ]));
 });
+
+/* Datang dari dropdown "Kontribusi" di menu: centang bidang yang dipilih. */
+const bidangDipilih = new URLSearchParams(location.search).get('bidang');
+const kotakBidang = bidangDipilih && formKontributor.querySelector(`[data-bidang="${CSS.escape(bidangDipilih)}"]`);
+if (kotakBidang) {
+  kotakBidang.checked = true;
+  /* Gulir ke pilihan bidang setelah gambar dan video selesai dimuat, supaya posisinya tidak bergeser. */
+  addEventListener('load', () => kotakBidang.closest('.kolom').scrollIntoView({ block: 'center' }));
+}

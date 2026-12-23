@@ -190,6 +190,19 @@ function t(kunci, isi = {}){
     menu.classList.remove('buka'); menuBtn.setAttribute('aria-expanded', false);
   }));
 })();
+/* Dropdown bidang di tombol Kontribusi */
+(function tarikBidang(){
+  const tarik = document.querySelector('.tarik');
+  if (!tarik) return;
+  const tombol = tarik.querySelector('button');
+  const atur = buka => { tarik.classList.toggle('buka', buka); tombol.setAttribute('aria-expanded', buka); };
+  tombol.addEventListener('click', e => { e.stopPropagation(); atur(!tarik.classList.contains('buka')); });
+  document.addEventListener('click', e => { if (!tarik.contains(e.target)) atur(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && tarik.classList.contains('buka')) { atur(false); tombol.focus(); }
+  });
+  tarik.querySelectorAll('a').forEach(a => a.addEventListener('click', () => atur(false)));
+})();
 const tahun = document.getElementById('tahun');
 if (tahun) tahun.textContent = new Date().getFullYear();
 
