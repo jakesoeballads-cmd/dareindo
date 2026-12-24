@@ -20,7 +20,7 @@ style.css dan script.js di folder yang sama (dipakai semua bahasa).
 Teks menu, footer, dan teks di skrip ada di _src/teks.json dan assets/situs.js.
 Daftar "Kontributor kami" di halaman Kontribusi diisi dari _src/kontributor.json
 (petunjuk ada di dalam file itu) dan dari kontributor yang admin tampilkan lewat
-menu Kontributor di aplikasi tim (dareindo.com/tim/), dimuat langsung oleh halaman.
+menu Data kontributor di aplikasi tim (dareindo.com/tim/), dimuat langsung oleh halaman.
 Pilihan bidang, bentuk kontribusi, dan minat di formulir kontributor juga ditulis
 ke tim/aplikasi/bidang.js agar aplikasi tim memakai daftar yang sama.
 

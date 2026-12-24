@@ -1,4 +1,4 @@
-// Menu admin "Kontributor": daftar kontributor yang dipilih admin, tambah/ubah data, dan
+// Menu admin "Data kontributor": daftar kontributor yang dipilih admin, tambah/ubah data, dan
 // pilihan menampilkannya di bagian "Kontributor kami" (dareindo.com/kontribusi/#kontributor-kami).
 // Pendaftaran masuk lewat email. Admin memilih siapa yang dimasukkan; isi email bisa ditempel
 // agar kolom terisi sendiri.
@@ -194,5 +194,5 @@ export async function halamanKontributor({ D, h, kepala, toast, pesanGalat, tglT
   }
 
   render();
-  return [kepala("Kontributor", "Pendaftar yang Anda pilih dari email, beserta bidang, minat, dan statusnya. Hanya admin yang bisa melihat menu ini.", h("button", { class: "utama", text: "+ Tambah kontributor", onclick: () => bukaForm(null) })), tempatForm, wadah];
+  return [kepala("Data kontributor", "Pendaftar yang Anda pilih dari email, beserta bidang, minat, dan statusnya. Hanya admin yang bisa melihat menu ini.", h("button", { class: "utama", text: "+ Tambah kontributor", onclick: () => bukaForm(null) })), tempatForm, wadah];
 }

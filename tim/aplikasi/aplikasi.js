@@ -55,7 +55,7 @@ const RUTE_ANGGOTA = [
   ["dasbor", "Beranda", "🏠"], ["jam", "Jam kerja", "⏱"], ["tugas", "Tugas", "✅"],
   ["laporan", "Laporan lapangan", "📍"], ["pengumuman", "Pengumuman", "📣"], ["profil", "Profil", "👤"],
 ];
-const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-kontributor", "Kontributor", "🌱"], ["admin-rekap", "Rekap jam", "📊"]];
+const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-kontributor", "Data kontributor", "🌱"], ["admin-rekap", "Rekap jam", "📊"]];
 
 async function mulai() {
   D = await buatData();

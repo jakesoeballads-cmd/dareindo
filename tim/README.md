@@ -2,7 +2,7 @@
 
 Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor anggota
 (jam kerja, tugas, laporan lapangan dengan foto, pengumuman, profil) dan menu admin
-(anggota tim, kontributor, rekap jam + CSV). File di folder ini ditulis tangan, bukan hasil `_src/build.py`.
+(anggota tim, data kontributor, rekap jam + CSV). File di folder ini ditulis tangan, bukan hasil `_src/build.py`.
 
 - `index.html` halaman aplikasi (noindex, tidak ditautkan dari menu situs)
 - `aplikasi/aplikasi.js` tampilan, `aplikasi/data.js` lapisan data (Firebase atau demo)
@@ -30,7 +30,7 @@ Anggota menerima email untuk membuat kata sandi sendiri. Tidak perlu akun Google
 ## Menu Kontributor (admin)
 
 Pendaftaran kontributor tetap masuk lewat email ke contribute@dareindo.com. Admin memilih siapa yang
-dimasukkan, lalu menambahkannya di menu **Kontributor** (bisa menempel isi email agar kolom terisi sendiri).
+dimasukkan, lalu menambahkannya di menu **Data kontributor** (bisa menempel isi email agar kolom terisi sendiri).
 
 - Koleksi `kontributor/{id}`: data lengkap (nama, email, HP, domisili, bidang, bentuk, minat, status, catatan, izin). Hanya admin.
 - Koleksi `kontributor_publik/{id}`: salinan untuk bagian "Kontributor kami" di /kontribusi/, hanya nama, gambar,
