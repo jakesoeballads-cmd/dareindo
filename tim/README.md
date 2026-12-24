@@ -2,7 +2,7 @@
 
 Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor anggota
 (jam kerja, tugas, laporan lapangan dengan foto, pengumuman, profil) dan menu admin
-(anggota tim, rekap jam + CSV). File di folder ini ditulis tangan, bukan hasil `_src/build.py`.
+(anggota tim, data kontributor, rekap jam + CSV). File di folder ini ditulis tangan, bukan hasil `_src/build.py`.
 
 - `index.html` halaman aplikasi (noindex, tidak ditautkan dari menu situs)
 - `aplikasi/aplikasi.js` tampilan, `aplikasi/data.js` lapisan data (Firebase atau demo)
@@ -26,6 +26,19 @@ Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor 
 
 Setelah itu admin masuk di dareindo.com/tim/, lalu menambah anggota di menu **Anggota tim**.
 Anggota menerima email untuk membuat kata sandi sendiri. Tidak perlu akun Google atau akun lain.
+
+## Menu Kontributor (admin)
+
+Pendaftaran kontributor tetap masuk lewat email ke contribute@dareindo.com. Admin memilih siapa yang
+dimasukkan, lalu menambahkannya di menu **Data kontributor** (bisa menempel isi email agar kolom terisi sendiri).
+
+- Koleksi `kontributor/{id}`: data lengkap (nama, email, HP, domisili, bidang, bentuk, minat, status, catatan, izin). Hanya admin.
+- Koleksi `kontributor_publik/{id}`: salinan untuk bagian "Kontributor kami" di /kontribusi/, hanya nama, gambar,
+  peran, cerita, dan tautan. Bisa dibaca siapa pun. Dibuat otomatis saat admin mencentang izin tertulis dan
+  "Tampilkan di halaman Kontribusi", dihapus otomatis saat centang dilepas atau kontributor dihapus.
+- Pilihan bidang, bentuk kontribusi, dan minat diambil dari `aplikasi/bidang.js`, yang ditulis ulang oleh
+  `python3 _src/build.py` dari formulir di `_src/pages/kontribusi/`. Jangan edit file itu langsung.
+- Setelah aturan di `firestore.rules` berubah, tempel ulang seluruh isinya di Firebase Console > Firestore > Rules > Publish.
 
 ## Catatan
 

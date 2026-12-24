@@ -1,6 +1,7 @@
 // Aplikasi alur kerja tim Dareindo: sambutan, masuk, dasbor anggota dan admin.
 // Rute memakai hash (#/jam, #/tugas, ...) agar berjalan di GitHub Pages tanpa server.
 import { buatData, PERAN, MAKS_JAM } from "./data.js";
+import { halamanKontributor } from "./kontributor.js";
 
 const J = 3600e3, H = 864e5, WIB = 7 * J;
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
@@ -54,7 +55,7 @@ const RUTE_ANGGOTA = [
   ["dasbor", "Beranda", "🏠"], ["jam", "Jam kerja", "⏱"], ["tugas", "Tugas", "✅"],
   ["laporan", "Laporan lapangan", "📍"], ["pengumuman", "Pengumuman", "📣"], ["profil", "Profil", "👤"],
 ];
-const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-rekap", "Rekap jam", "📊"]];
+const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-kontributor", "Data kontributor", "🌱"], ["admin-rekap", "Rekap jam", "📊"]];
 
 async function mulai() {
   D = await buatData();
@@ -252,6 +253,10 @@ const HALAMAN = {
         h("button", { class: "polos kecil" + (a.aktif ? " bahaya" : ""), text: a.aktif ? "Nonaktifkan" : "Aktifkan", onclick: async () => { await D.anggota.ubah(a.id, { aktif: !a.aktif }); toast(a.aktif ? "Akun dinonaktifkan. Datanya tetap tersimpan." : "Akun diaktifkan lagi."); tampil(); } })]));
     return [kepala("Anggota tim", "Hanya admin yang bisa membuat akun. Anggota menerima email untuk membuat kata sandinya sendiri, lalu masuk dengan email dan sandi itu."), form, hasil,
       h("div", { class: "tabelwrap" }, h("table", null, h("thead", null, h("tr", null, h("th", { text: "Anggota" }), h("th", { text: "Peran" }), h("th", { class: "n", text: "Aksi" }))), h("tbody", null, list.map(baris))))];
+  },
+
+  async "admin-kontributor"() {
+    return halamanKontributor({ D, h, kepala, toast, pesanGalat, tglTeks, confirmHapus, tampil });
   },
 
   async "admin-rekap"() {

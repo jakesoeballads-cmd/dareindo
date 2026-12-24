@@ -19,7 +19,10 @@ agar tautan tetap di bahasa yang sama. Gaya dan skrip khusus halaman ada di
 style.css dan script.js di folder yang sama (dipakai semua bahasa).
 Teks menu, footer, dan teks di skrip ada di _src/teks.json dan assets/situs.js.
 Daftar "Kontributor kami" di halaman Kontribusi diisi dari _src/kontributor.json
-(petunjuk ada di dalam file itu).
+(petunjuk ada di dalam file itu) dan dari kontributor yang admin tampilkan lewat
+menu Data kontributor di aplikasi tim (dareindo.com/tim/), dimuat langsung oleh halaman.
+Pilihan bidang, bentuk kontribusi, dan minat di formulir kontributor juga ditulis
+ke tim/aplikasi/bidang.js agar aplikasi tim memakai daftar yang sama.
 
 Mode Segera Hadir: selama SEGERA_HADIR = True, dareindo.com hanya menampilkan
 _src/segera-hadir.html (di / dan sebagai 404.html) dan semua halaman lain tidak
@@ -109,7 +112,7 @@ def daftar_kontributor(bahasa):
             butir.append(f'      <li class="kartu-k">{media}<div><h4>{e(k["nama"])}</h4>{peran}{cerita}{tautan}</div></li>')
         if not butir:
             butir.append(f'      <li class="kosong-info kosong-k">{t["kosong_" + jenis]} <a class="tautan" href="{ajak_href}">{t["ajak_" + jenis]}</a></li>')
-        return (f'  <h3>{t[jenis]}</h3>\n  <ul class="daftar-k daftar-{jenis}">\n' + "\n".join(butir) + "\n  </ul>")
+        return (f'  <h3>{t[jenis]}</h3>\n  <ul class="daftar-k daftar-{jenis}" data-jenis="{jenis}" data-kunjungi="{e(t["kunjungi"])}">\n' + "\n".join(butir) + "\n  </ul>")
 
     return kelompok("perorangan", "#kontributor") + "\n" + kelompok("badan", "#kemitraan")
 
@@ -152,6 +155,39 @@ def susun(halaman, bahasa):
     return keluaran
 
 
+def pilihan_formulir():
+    """Ambil pilihan formulir kontributor (ketiga bahasa) untuk tim/aplikasi/bidang.js."""
+    import re
+    lbl = lambda s: re.sub(r"\s*\(.*\)\s*$", "", html.unescape(s)).strip()
+    per = {}
+    for b in BAHASA:
+        isi = (SRC / "pages" / "kontribusi" / f"{b}.html").read_text()
+        isi = isi[isi.index('id="form-kontributor"'):]
+        isi = isi[:isi.index("</form>")]
+        per[b] = {
+            "judul": html.unescape(re.search(r'data-judul="([^"]+)"', isi).group(1)),
+            "keahlian": re.findall(r'name="keahlian" value="([^"]+)" data-bidang="([^"]+)"', isi),
+            "bentuk": re.findall(r'data-untuk="([^"]+)" hidden><input type="checkbox" name="bidang" value="([^"]+)"', isi),
+            "minat": re.findall(r'name="status" value="([^"]+)" data-status="([^"]+)"', isi),
+            "label": {k: lbl(re.search(r'<label for="k-' + k + r'">([^<]+)</label>', isi).group(1)) for k in ["nama", "email", "telepon", "domisili", "pesan"]}
+                     | {k: html.unescape(re.search(r'id="judul-' + j + r'">([^<]+)<', isi).group(1)) for k, j in [("keahlian", "keahlian"), ("bentuk", "bidang"), ("minat", "status")]},
+        }
+    ref = per[BAHASA[0]]
+    for b in BAHASA:
+        if [k for _, k in per[b]["keahlian"]] != [k for _, k in ref["keahlian"]] or [u for u, _ in per[b]["bentuk"]] != [u for u, _ in ref["bentuk"]] or [k for _, k in per[b]["minat"]] != [k for _, k in ref["minat"]]:
+            raise SystemExit(f"Pilihan formulir kontributor {b} tidak sejajar dengan {BAHASA[0]} (urutan bidang/bentuk/minat harus sama).")
+    data = {
+        "keahlian": [{"slug": k, **{b: per[b]["keahlian"][i][0] for b in BAHASA}} for i, (_, k) in enumerate(ref["keahlian"])],
+        "bentuk": [{"untuk": u, **{b: per[b]["bentuk"][i][1] for b in BAHASA}} for i, (u, _) in enumerate(ref["bentuk"])],
+        "minat": [{"slug": k, **{b: per[b]["minat"][i][0] for b in BAHASA}} for i, (_, k) in enumerate(ref["minat"])],
+        "label_email": {k: sorted({per[b]["label"][k] for b in BAHASA}) for k in ref["label"]},
+        "judul_email": sorted({per[b]["judul"] for b in BAHASA}),
+    }
+    return ("// DIBUAT OTOMATIS oleh _src/build.py dari formulir kontributor di _src/pages/kontribusi/.\n"
+            "// Jangan edit langsung. Ubah formulirnya, lalu jalankan: python3 _src/build.py\n"
+            "export const PILIHAN = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n")
+
+
 TEKS = json.loads((SRC / "teks.json").read_text())
 
 def tujuan(halaman, bahasa):
@@ -183,6 +219,9 @@ if __name__ == "__main__":
         berkas.parent.mkdir(parents=True, exist_ok=True)
         berkas.write_text(susun(halaman, "id"))
         print("ditulis", berkas.relative_to(ROOT), "(internal, noindex)")
+    berkas = ROOT / "tim" / "aplikasi" / "bidang.js"
+    berkas.write_text(pilihan_formulir())
+    print("ditulis", berkas.relative_to(ROOT), "(pilihan formulir untuk aplikasi tim)")
     halaman_404 = ROOT / "404.html"
     if SEGERA_HADIR:
         for berkas in (ROOT / "index.html", halaman_404):
