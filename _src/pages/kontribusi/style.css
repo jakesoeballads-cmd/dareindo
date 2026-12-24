@@ -33,4 +33,20 @@
 .logo-badan{height:88px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--garis);padding-bottom:1rem}
 .logo-badan .logo{max-height:64px;max-width:200px;width:auto;object-fit:contain}
 .kosong-k{grid-column:1/-1}
+.kartu-k.bisa-buka{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kartu-k.bisa-buka:hover,.kartu-k.bisa-buka:focus-visible{border-color:var(--lumut);box-shadow:0 4px 18px rgba(20,48,28,.08)}
+.kartu-k .cerita.ringkas{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kartu-k .lagi{display:inline-block;font-size:.85rem;font-weight:600;color:var(--lumut);margin-top:.5rem}
+.dialog-k{border:0;border-radius:10px;padding:0;width:min(560px,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dialog-k::backdrop{background:rgba(20,48,28,.55)}
+.dialog-k .isi-k{padding:2rem 1.6rem 1.6rem;display:grid;gap:.8rem;justify-items:start}
+.dialog-k .foto-besar{width:148px;height:148px;border-radius:50%;object-fit:cover;background:#EAF4E4;justify-self:center}
+.dialog-k .logo-besar{max-width:240px;max-height:120px;object-fit:contain;justify-self:center}
+.dialog-k h4{font:400 1.7rem/1.2 var(--display);justify-self:center;text-align:center}
+.dialog-k .peran-k{color:var(--lumut);justify-self:center;text-align:center;margin-top:-.4rem}
+.dialog-k .cerita{white-space:pre-line;color:#33463C}
+.dialog-k .judul-bidang{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lumut);margin-top:.4rem}
+.dialog-k .bidang-k{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none}
+.dialog-k .bidang-k li{background:#EAF4E4;color:var(--hutan);border-radius:99px;padding:.25rem .75rem;font-size:.88rem}
+.dialog-k .tutup-k{position:absolute;top:.6rem;right:.6rem;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#F2F5F0;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--hutan)}
 .pilihan label[hidden]{display:none}

@@ -56,6 +56,22 @@
 .logo-badan{height:88px;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--garis);padding-bottom:1rem}
 .logo-badan .logo{max-height:64px;max-width:200px;width:auto;object-fit:contain}
 .kosong-k{grid-column:1/-1}
+.kartu-k.bisa-buka{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kartu-k.bisa-buka:hover,.kartu-k.bisa-buka:focus-visible{border-color:var(--lumut);box-shadow:0 4px 18px rgba(20,48,28,.08)}
+.kartu-k .cerita.ringkas{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kartu-k .lagi{display:inline-block;font-size:.85rem;font-weight:600;color:var(--lumut);margin-top:.5rem}
+.dialog-k{border:0;border-radius:10px;padding:0;width:min(560px,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dialog-k::backdrop{background:rgba(20,48,28,.55)}
+.dialog-k .isi-k{padding:2rem 1.6rem 1.6rem;display:grid;gap:.8rem;justify-items:start}
+.dialog-k .foto-besar{width:148px;height:148px;border-radius:50%;object-fit:cover;background:#EAF4E4;justify-self:center}
+.dialog-k .logo-besar{max-width:240px;max-height:120px;object-fit:contain;justify-self:center}
+.dialog-k h4{font:400 1.7rem/1.2 var(--display);justify-self:center;text-align:center}
+.dialog-k .peran-k{color:var(--lumut);justify-self:center;text-align:center;margin-top:-.4rem}
+.dialog-k .cerita{white-space:pre-line;color:#33463C}
+.dialog-k .judul-bidang{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lumut);margin-top:.4rem}
+.dialog-k .bidang-k{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none}
+.dialog-k .bidang-k li{background:#EAF4E4;color:var(--hutan);border-radius:99px;padding:.25rem .75rem;font-size:.88rem}
+.dialog-k .tutup-k{position:absolute;top:.6rem;right:.6rem;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#F2F5F0;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--hutan)}
 .pilihan label[hidden]{display:none}
 </style>
 </head>
@@ -489,29 +505,64 @@ aturBentuk();
   } catch { return; }
   const bahasa = document.documentElement.lang || 'id';
   const nilai = v => v == null ? '' : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? v.doubleValue
+    : 'arrayValue' in v ? (v.arrayValue.values || []).map(nilai)
     : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, nilai(x)])) : '';
   const alih = o => (o && (o[bahasa] || o.id)) || '';
   const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
   const daftar = dok.map(d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, nilai(v)])))
     .filter(k => k.nama).sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+  /* Nama bidang dalam bahasa halaman, diambil dari kotak centang formulir kontributor. */
+  const namaBidang = slug => (document.querySelector(`#form-kontributor [data-bidang="${CSS.escape(slug)}"]`)?.parentElement?.textContent || '').trim();
+  const gambarDari = k => /^data:image\/(jpeg|png);base64,/.test(k.foto || '') ? k.foto : '';
+  const inisial = nama => nama.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+
+  /* Jendela detail: gambar besar, peran, cerita lengkap, bidang keahlian, dan tautan. */
+  const dialog = el('dialog', 'dialog-k');
+  dialog.setAttribute('aria-labelledby', 'judul-dialog-k');
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  document.body.append(dialog);
+  const buka = (k, jenis) => {
+    const isi = el('div', 'isi-k');
+    const tutup = el('button', 'tutup-k', '×'); tutup.type = 'button'; tutup.setAttribute('aria-label', t('tutup')); tutup.addEventListener('click', () => dialog.close());
+    const gambar = gambarDari(k);
+    if (gambar) { const img = el('img', jenis === 'badan' ? 'logo-besar' : 'foto-besar'); img.src = gambar; img.alt = ''; isi.append(img); }
+    else if (jenis === 'perorangan') { const s = el('span', 'foto-besar inisial', inisial(k.nama)); s.style.cssText = 'display:grid;place-items:center;font:400 2.6rem var(--display);color:var(--lumut)'; isi.append(s); }
+    const h = el('h4', '', k.nama); h.id = 'judul-dialog-k'; isi.append(h);
+    if (alih(k.peran)) isi.append(el('p', 'peran-k', alih(k.peran)));
+    if (alih(k.cerita)) isi.append(el('p', 'cerita', alih(k.cerita)));
+    const bidang = (Array.isArray(k.keahlian) ? k.keahlian : []).map(namaBidang).filter(Boolean);
+    if (bidang.length) {
+      isi.append(el('p', 'judul-bidang', t('kontributor_bidang')));
+      const ul = el('ul', 'bidang-k'); bidang.forEach(b => ul.append(el('li', '', b))); isi.append(ul);
+    }
+    if (/^https?:\/\//.test(k.tautan || '')) { const a = el('a', 'tautan', document.querySelector('#kontributor-kami .daftar-k')?.dataset.kunjungi || k.tautan); a.href = k.tautan; a.rel = 'noopener'; a.target = '_blank'; isi.append(a); }
+    dialog.replaceChildren(tutup, isi);
+    dialog.style.position = 'fixed';
+    dialog.showModal();
+    tutup.focus();
+  };
+
   for (const ul of document.querySelectorAll('#kontributor-kami .daftar-k[data-jenis]')) {
     const isi = daftar.filter(k => (k.jenis === 'badan' ? 'badan' : 'perorangan') === ul.dataset.jenis);
     if (!isi.length) continue;
     ul.querySelector('.kosong-k')?.remove();
     for (const k of isi) {
-      const li = el('li', 'kartu-k');
-      const gambar = /^data:image\/(jpeg|png);base64,/.test(k.foto || '') ? k.foto : '';
+      const li = el('li', 'kartu-k bisa-buka');
+      li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-haspopup', 'dialog');
+      li.addEventListener('click', e => { if (!e.target.closest('a')) buka(k, ul.dataset.jenis); });
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(k, ul.dataset.jenis); } });
+      const gambar = gambarDari(k);
       if (ul.dataset.jenis === 'perorangan') {
         if (gambar) { const img = el('img', 'foto'); img.src = gambar; img.alt = ''; img.loading = 'lazy'; li.append(img); }
-        else { const s = el('span', 'foto inisial', k.nama.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase()); s.setAttribute('aria-hidden', 'true'); li.append(s); }
+        else { const s = el('span', 'foto inisial', inisial(k.nama)); s.setAttribute('aria-hidden', 'true'); li.append(s); }
       } else if (gambar) {
         const w = el('div', 'logo-badan'), img = el('img', 'logo'); img.src = gambar; img.alt = ''; img.loading = 'lazy'; w.append(img); li.append(w);
       }
       const teks = el('div');
       teks.append(el('h4', '', k.nama));
       if (alih(k.peran)) teks.append(el('p', 'peran-k', alih(k.peran)));
-      if (alih(k.cerita)) teks.append(el('p', 'cerita', alih(k.cerita)));
-      if (/^https?:\/\//.test(k.tautan || '')) { const a = el('a', 'tautan', ul.dataset.kunjungi); a.href = k.tautan; a.rel = 'noopener'; a.target = '_blank'; teks.append(a); }
+      if (alih(k.cerita)) teks.append(el('p', 'cerita ringkas', alih(k.cerita)));
+      teks.append(el('span', 'lagi', t('kontributor_selengkapnya') + ' →'));
       li.append(teks);
       ul.append(li);
     }

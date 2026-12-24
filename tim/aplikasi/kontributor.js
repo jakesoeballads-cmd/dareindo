@@ -2,8 +2,8 @@
 // pilihan menampilkannya di bagian "Kontributor kami" (dareindo.com/kontribusi/#kontributor-kami).
 // Pendaftaran masuk lewat email. Admin memilih siapa yang dimasukkan; isi email bisa ditempel
 // agar kolom terisi sendiri.
-import { PILIHAN } from "./bidang.js?v=20261224";
-import { bolehTampil, fotoKontributor } from "./data.js?v=20261224";
+import { PILIHAN } from "./bidang.js?v=2026122402";
+import { bolehTampil, fotoKontributor } from "./data.js?v=2026122402";
 
 export const STATUS = [["baru", "Baru masuk"], ["dihubungi", "Sudah dihubungi"], ["aktif", "Aktif"], ["tidak_aktif", "Tidak aktif"]];
 const labelStatus = s => (STATUS.find(x => x[0] === s) || [, s || "–"])[1];
@@ -176,8 +176,8 @@ export async function halamanKontributor({ D, h, kepala, toast, pesanGalat, tglT
       h("div", { class: "dua" }, h("label", null, "Status", h("select", { name: "status" }, STATUS.map(([v, l]) => h("option", { value: v, text: l, selected: v === k.status })))),
         h("label", null, "Catatan internal (tidak pernah tampil di situs)", h("textarea", { name: "catatan", maxlength: 4000, style: "min-height:44px" }, k.catatan || ""))),
       h("fieldset", { class: "kotak", style: "background:var(--latar)" }, h("legend", { text: "Tampil di situs (bagian Kontributor kami)" }),
-        h("p", { class: "kecil redup", text: "Situs hanya menerima nama, gambar, peran, cerita, dan situs web organisasi. Email, nomor HP, domisili, dan catatan tidak pernah dikirim ke situs." }),
-        h("label", { class: "pilih" }, izin, "Sudah ada izin tertulis dari kontributor untuk menampilkan nama, gambar, dan ceritanya"),
+        h("p", { class: "kecil redup", text: "Situs hanya menerima nama, gambar, peran, cerita, bidang keahlian, dan situs web organisasi. Email, nomor HP, domisili, bentuk kontribusi, minat, dan catatan tidak pernah dikirim ke situs. Pengunjung bisa mengetuk kartu untuk membaca cerita lengkap." }),
+        h("label", { class: "pilih" }, izin, "Sudah ada izin tertulis dari kontributor untuk menampilkan nama, gambar, bidang, dan ceritanya"),
         inp("izin_bukti", "Bukti izin", { maxlength: 200, placeholder: "Misalnya: email 24 Des 2026, atau formulir izin yang ditandatangani" }),
         h("label", { class: "pilih" }, tampilKotak, "Tampilkan di halaman Kontribusi"),
         h("div", { class: "baris" }, pratinjau, h("label", null, labelFoto, berkasFoto), hapusFoto),

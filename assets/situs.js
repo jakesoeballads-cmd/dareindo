@@ -35,6 +35,9 @@ const TEKS = {
     isi_nama_pesan: 'Isi nama dan pesan terlebih dahulu.',
     isi_nama_email: 'Isi nama dan email terlebih dahulu.',
     tersalin: 'Tersalin',
+    kontributor_bidang: 'Bidang keahlian',
+    kontributor_selengkapnya: 'Selengkapnya',
+    tutup: 'Tutup',
   },
   en: {
     biaya_proyek: 'Project costs',
@@ -55,6 +58,9 @@ const TEKS = {
     isi_nama_pesan: 'Please fill in your name and message first.',
     isi_nama_email: 'Please fill in your name and email first.',
     tersalin: 'Copied',
+    kontributor_bidang: 'Fields',
+    kontributor_selengkapnya: 'Read more',
+    tutup: 'Close',
   },
   de: {
     biaya_proyek: 'Projektkosten',
@@ -75,6 +81,9 @@ const TEKS = {
     isi_nama_pesan: 'Bitte geben Sie zuerst Ihren Namen und Ihre Nachricht ein.',
     isi_nama_email: 'Bitte geben Sie zuerst Ihren Namen und Ihre E-Mail-Adresse ein.',
     tersalin: 'Kopiert',
+    kontributor_bidang: 'Fachgebiete',
+    kontributor_selengkapnya: 'Mehr lesen',
+    tutup: 'Schließen',
   },
 };
 /* ---------- Istilah dari Buku Kas ----------
