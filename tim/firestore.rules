@@ -75,10 +75,11 @@ service cloud.firestore {
     match /kontributor_publik/{id} {
       allow read: if true;
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['jenis', 'nama', 'peran', 'cerita', 'tautan', 'foto', 'urutan'])
+        && request.resource.data.keys().hasOnly(['jenis', 'nama', 'peran', 'cerita', 'tautan', 'foto', 'urutan', 'keahlian'])
         && request.resource.data.jenis in ['perorangan', 'badan']
         && teks(request.resource.data.nama, 120) && teks(request.resource.data.tautan, 300)
         && teks(request.resource.data.foto, 300000) && request.resource.data.peran is map && request.resource.data.cerita is map
+        && (!('keahlian' in request.resource.data) || (request.resource.data.keahlian is list && request.resource.data.keahlian.size() <= 20))
         && existsAfter(/databases/$(database)/documents/kontributor/$(id));
       allow delete: if admin();
     }

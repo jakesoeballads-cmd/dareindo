@@ -42,6 +42,10 @@ dimasukkan, lalu menambahkannya di menu **Data kontributor** (bisa menempel isi 
 
 ## Catatan
 
+- **Setiap kali file di `aplikasi/` berubah, naikkan angka `?v=` (mis. `?v=20261224`) di `index.html` dan di semua baris
+  `import ... from "./....js?v=..."`** (aplikasi.js, data.js, kontributor.js), dengan angka yang sama di semua tempat.
+  Tanpa itu, ponsel yang pernah membuka aplikasi bisa terus memakai versi lama dari cache.
+
 - Siapa pun bisa membuat akun Firebase lewat API, tetapi tanpa dokumen `anggota/{uid}` yang dibuat admin
   akun itu tidak bisa membaca data apa pun (lihat `firestore.rules`).
 - Foto laporan diperkecil (maks. 1280 px) dan disimpan di Firestore, bukan Cloud Storage, agar tetap di paket gratis.

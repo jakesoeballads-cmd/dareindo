@@ -2,7 +2,7 @@
 //  - Firebase (jika konfigurasi.js terisi): login email + sandi (Firebase Auth) dan database Firestore.
 //    Foto laporan disimpan di Firestore dalam ukuran kecil agar tetap di paket gratis (tanpa Storage).
 //  - Demo (jika kosong): semua disimpan di localStorage browser ini, untuk pratinjau saja.
-import { FIREBASE } from "./konfigurasi.js";
+import { FIREBASE } from "./konfigurasi.js?v=2026122402";
 
 export const PERAN = ["Web Developer", "Koordinator Lapangan", "HR", "Marketing"];
 export const MAKS_JAM = 16 * 3600e3;
@@ -135,6 +135,7 @@ const tigaBahasa = v => ({ id: (v && v.id) || "", en: (v && v.en) || "", de: (v 
 export const dataPublik = (k, id) => ({
   jenis: k.jenis === "badan" ? "badan" : "perorangan", nama: k.nama, peran: tigaBahasa(k.peran), cerita: tigaBahasa(k.cerita),
   tautan: k.jenis === "badan" && /^https?:\/\//.test(k.tautan || "") ? k.tautan : "", foto: k.foto || "", urutan: k.urutan || 0,
+  keahlian: Array.isArray(k.keahlian) ? k.keahlian.filter(x => typeof x === "string").slice(0, 20) : [],
 });
 const keDataURL = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 
