@@ -2,7 +2,7 @@
 //  - Firebase (jika konfigurasi.js terisi): login email + sandi (Firebase Auth) dan database Firestore.
 //    Foto laporan disimpan di Firestore dalam ukuran kecil agar tetap di paket gratis (tanpa Storage).
 //  - Demo (jika kosong): semua disimpan di localStorage browser ini, untuk pratinjau saja.
-import { FIREBASE } from "./konfigurasi.js";
+import { FIREBASE } from "./konfigurasi.js?v=20261224";
 
 export const PERAN = ["Web Developer", "Koordinator Lapangan", "HR", "Marketing"];
 export const MAKS_JAM = 16 * 3600e3;

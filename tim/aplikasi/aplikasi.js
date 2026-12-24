@@ -1,7 +1,7 @@
 // Aplikasi alur kerja tim Dareindo: sambutan, masuk, dasbor anggota dan admin.
 // Rute memakai hash (#/jam, #/tugas, ...) agar berjalan di GitHub Pages tanpa server.
-import { buatData, PERAN, MAKS_JAM } from "./data.js";
-import { halamanKontributor } from "./kontributor.js";
+import { buatData, PERAN, MAKS_JAM } from "./data.js?v=20261224";
+import { halamanKontributor } from "./kontributor.js?v=20261224";
 
 const J = 3600e3, H = 864e5, WIB = 7 * J;
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
