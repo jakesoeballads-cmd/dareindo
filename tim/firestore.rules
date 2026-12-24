@@ -62,6 +62,27 @@ service cloud.firestore {
       }
     }
 
+    // Data kontributor (nama, kontak, bidang, catatan): hanya admin. Pendaftar tidak menulis ke sini;
+    // admin memilih dan memasukkan mereka dari email pendaftaran.
+    match /kontributor/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin() && teks(request.resource.data.nama, 120)
+        && (!('foto' in request.resource.data) || teks(request.resource.data.foto, 300000));
+    }
+
+    // Salinan publik untuk bagian "Kontributor kami" di dareindo.com/kontribusi/. Siapa pun boleh membaca,
+    // jadi hanya kolom publik yang diizinkan (tanpa email, HP, domisili, atau catatan).
+    match /kontributor_publik/{id} {
+      allow read: if true;
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['jenis', 'nama', 'peran', 'cerita', 'tautan', 'foto', 'urutan'])
+        && request.resource.data.jenis in ['perorangan', 'badan']
+        && teks(request.resource.data.nama, 120) && teks(request.resource.data.tautan, 300)
+        && teks(request.resource.data.foto, 300000) && request.resource.data.peran is map && request.resource.data.cerita is map
+        && existsAfter(/databases/$(database)/documents/kontributor/$(id));
+      allow delete: if admin();
+    }
+
     match /pengumuman/{id} {
       allow read: if aktif();
       allow create, update, delete: if admin();

@@ -106,6 +106,21 @@ async function dataFirebase() {
         await F.deleteDoc(ref("laporan", id));
       },
     },
+    // Kontributor: data lengkap di "kontributor" (hanya admin). Yang ditampilkan di situs disalin
+    // ke "kontributor_publik" (dibaca halaman Kontribusi) tanpa email, HP, atau catatan internal.
+    kontributor: {
+      daftar: async () => (await semua(col("kontributor"))).sort(urut("dibuat")),
+      simpan: async (id, k) => {
+        const isi = { ...k, diubah: sekarangISO() };
+        const b = F.writeBatch(db);
+        if (!id) { const baru = F.doc(col("kontributor")); id = baru.id; b.set(baru, { ...isi, dibuat: sekarangISO(), dibuat_oleh: profil.id }); }
+        else b.update(ref("kontributor", id), isi);
+        if (bolehTampil(k)) b.set(ref("kontributor_publik", id), dataPublik(k, id)); else b.delete(ref("kontributor_publik", id));
+        await b.commit();
+        return id;
+      },
+      hapus: async (id) => { const b = F.writeBatch(db); b.delete(ref("kontributor_publik", id)); b.delete(ref("kontributor", id)); await b.commit(); },
+    },
     pengumuman: {
       daftar: async () => (await semua(col("pengumuman"))).sort(urut("dibuat")).slice(0, 50),
       tambah: async ({ judul, isi }) => F.addDoc(col("pengumuman"), { judul, isi, dibuat_oleh: profil.id, dibuat: sekarangISO() }),
@@ -113,7 +128,35 @@ async function dataFirebase() {
     },
   };
 }
+// Hanya kontributor dengan izin tertulis yang boleh tampil di situs.
+export const bolehTampil = k => !!(k.tampil && k.izin && k.nama);
+const tigaBahasa = v => ({ id: (v && v.id) || "", en: (v && v.en) || "", de: (v && v.de) || "" });
+// Kolom yang boleh dilihat publik. Jangan tambahkan email, HP, domisili, atau catatan di sini.
+export const dataPublik = (k, id) => ({
+  jenis: k.jenis === "badan" ? "badan" : "perorangan", nama: k.nama, peran: tigaBahasa(k.peran), cerita: tigaBahasa(k.cerita),
+  tautan: k.jenis === "badan" && /^https?:\/\//.test(k.tautan || "") ? k.tautan : "", foto: k.foto || "", urutan: k.urutan || 0,
+});
 const keDataURL = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+
+// Foto/logo kontributor: diperkecil ke 320 px agar daftar publik tetap ringan. Foto perorangan dipotong persegi.
+export async function fotoKontributor(file, persegi) {
+  const bmp = await createImageBitmap(file);
+  const sisi = 320, c = document.createElement("canvas");
+  if (persegi) {
+    const m = Math.min(bmp.width, bmp.height), u = Math.min(sisi, m);
+    c.width = c.height = u;
+    c.getContext("2d").drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) / 2, m, m, 0, 0, u, u);
+    return keDataURL(await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.82)));
+  }
+  const s = Math.min(1, sisi / Math.max(bmp.width, bmp.height));
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  // Logo tetap PNG agar latar transparan tidak berubah hitam. Jika terlalu besar, pakai JPEG berlatar putih.
+  const png = await keDataURL(await new Promise(ok => c.toBlob(ok, "image/png")));
+  if (png.length < 280000) return png;
+  const g = c.getContext("2d"); g.globalCompositeOperation = "destination-over"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  return keDataURL(await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85)));
+}
 
 export async function kecilkanFoto(file, sisi = 1600, mutu = 0.82) {
   const bmp = await createImageBitmap(file);
@@ -147,6 +190,9 @@ function dataDemo() {
     ],
     pengumuman: [
       { id: "p1", judul: "Selamat datang di aplikasi tim", isi: "Ini mode demo. Data hanya tersimpan di browser ini.", dibuat_oleh: "a1", dibuat: new Date(sekarang - H).toISOString() },
+    ],
+    kontributor: [
+      { id: "k1", jenis: "perorangan", nama: "Dewi Anggraini", email: "dewi@contoh.id", telepon: "", domisili: "Bandung, Jawa Barat", keahlian: ["reforestasi", "komunikasi"], bentuk: ["Menanam dan merawat bibit", "Foto dan video"], minat: "sukarelawan", pesan: "Pernah ikut penanaman mangrove.", status: "baru", catatan: "", izin: false, izin_bukti: "", tampil: false, foto: "", peran: {}, cerita: {}, tautan: "", sumber: "email", dibuat: new Date(sekarang - H).toISOString() },
     ],
     sesi: null,
   });
@@ -200,6 +246,17 @@ function dataDemo() {
       },
       urlFoto: async (idLaporan) => (db.laporan.find(l => l.id === idLaporan) || {}).foto || [],
       hapus: async (i) => { db.laporan = db.laporan.filter(l => l.id !== i); simpan(); return tunda(); },
+    },
+    kontributor: {
+      daftar: async () => tunda([...(db.kontributor ||= [])].sort((a, b) => b.dibuat.localeCompare(a.dibuat))),
+      simpan: async (i, k) => {
+        db.kontributor ||= [];
+        if (!i) { i = id(); db.kontributor.push({ id: i, ...k, dibuat: new Date().toISOString(), dibuat_oleh: db.sesi }); }
+        else Object.assign(db.kontributor.find(x => x.id === i), k, { diubah: new Date().toISOString() });
+        try { simpan(); } catch { throw new Error("Penyimpanan demo penuh. Hapus beberapa foto."); }
+        return tunda(i);
+      },
+      hapus: async (i) => { db.kontributor = db.kontributor.filter(k => k.id !== i); simpan(); return tunda(); },
     },
     pengumuman: {
       daftar: async () => tunda([...db.pengumuman].sort((a, b) => b.dibuat.localeCompare(a.dibuat))),

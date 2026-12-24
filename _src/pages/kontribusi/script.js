@@ -101,3 +101,45 @@ if (kotakBidang) {
   addEventListener('load', () => kotakBidang.closest('.kolom').scrollIntoView({ block: 'center' }));
 }
 aturBentuk();
+
+/* Kontributor yang ditampilkan admin lewat aplikasi tim (dareindo.com/tim/, menu Kontributor).
+   Dibaca langsung dari Firestore (koleksi kontributor_publik, hanya kolom publik). Proyek dan kunci
+   sama dengan tim/aplikasi/konfigurasi.js; kunci ini memang boleh publik. */
+(async () => {
+  const URL_KONTRIBUTOR = 'https://firestore.googleapis.com/v1/projects/dareindo-contributor-dashboard/databases/(default)/documents/kontributor_publik?pageSize=300&key=AIzaSyA22fkkh85WyVl1YyjchFVR2RSzBkT7T1k';
+  let dok;
+  try {
+    const r = await fetch(URL_KONTRIBUTOR);
+    if (!r.ok) return;
+    dok = (await r.json()).documents || [];
+  } catch { return; }
+  const bahasa = document.documentElement.lang || 'id';
+  const nilai = v => v == null ? '' : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? v.doubleValue
+    : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, nilai(x)])) : '';
+  const alih = o => (o && (o[bahasa] || o.id)) || '';
+  const el = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
+  const daftar = dok.map(d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, nilai(v)])))
+    .filter(k => k.nama).sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+  for (const ul of document.querySelectorAll('#kontributor-kami .daftar-k[data-jenis]')) {
+    const isi = daftar.filter(k => (k.jenis === 'badan' ? 'badan' : 'perorangan') === ul.dataset.jenis);
+    if (!isi.length) continue;
+    ul.querySelector('.kosong-k')?.remove();
+    for (const k of isi) {
+      const li = el('li', 'kartu-k');
+      const gambar = /^data:image\/(jpeg|png);base64,/.test(k.foto || '') ? k.foto : '';
+      if (ul.dataset.jenis === 'perorangan') {
+        if (gambar) { const img = el('img', 'foto'); img.src = gambar; img.alt = ''; img.loading = 'lazy'; li.append(img); }
+        else { const s = el('span', 'foto inisial', k.nama.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase()); s.setAttribute('aria-hidden', 'true'); li.append(s); }
+      } else if (gambar) {
+        const w = el('div', 'logo-badan'), img = el('img', 'logo'); img.src = gambar; img.alt = ''; img.loading = 'lazy'; w.append(img); li.append(w);
+      }
+      const teks = el('div');
+      teks.append(el('h4', '', k.nama));
+      if (alih(k.peran)) teks.append(el('p', 'peran-k', alih(k.peran)));
+      if (alih(k.cerita)) teks.append(el('p', 'cerita', alih(k.cerita)));
+      if (/^https?:\/\//.test(k.tautan || '')) { const a = el('a', 'tautan', ul.dataset.kunjungi); a.href = k.tautan; a.rel = 'noopener'; a.target = '_blank'; teks.append(a); }
+      li.append(teks);
+      ul.append(li);
+    }
+  }
+})();

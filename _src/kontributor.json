@@ -1,6 +1,7 @@
 {
   "_petunjuk": [
     "Daftar kontributor yang tampil di halaman Kontribusi (bagian Kontributor kami).",
+    "Cara utama sekarang: admin memasukkan kontributor di dareindo.com/tim/ (menu Kontributor) dan mencentang Tampilkan di halaman Kontribusi. Halaman memuatnya langsung, tanpa build. File ini hanya untuk entri tambahan yang ditulis tangan.",
     "Perorangan: nama, foto, peran (opsional), cerita singkat. Badan: nama, logo, tautan (opsional), cerita singkat.",
     "Simpan foto/logo di assets/kontributor/ (foto persegi, minimal 400x400 piksel; logo SVG atau PNG berlatar transparan).",
     "Teks peran dan cerita diisi per bahasa (id, en, de). Jika en/de kosong, teks bahasa Indonesia yang dipakai.",
