@@ -1,0 +1,26 @@
+/* Ruang Kolaborasi: tambahan di atas tim/aplikasi/aplikasi.css */
+.ruang-gambar{background:linear-gradient(180deg,rgba(20,48,28,.2),rgba(20,48,28,.78)),url(/assets/video/hero-hutan.jpg) center/cover,#2E7D32}
+.ruang-ikon-divisi{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-width:640px}
+.ruang-ikon-divisi li{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px);border-radius:99px;padding:5px 12px;font-size:.82rem}
+label.centang{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;color:var(--teks)}
+label.centang input{width:18px;height:18px;margin-top:3px;flex:none}
+.ruang-atas{background:#fff;border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:10}
+.ruang-atas-isi{max-width:1080px;margin:0 auto;padding:10px clamp(16px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ruang-atas .merek img{width:80px}
+.ruang-atas nav{gap:4px}
+.ruang-isi{max-width:1080px;margin:0 auto;padding:28px clamp(16px,4vw,44px) 60px;display:grid;gap:20px}
+.ruang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ruang-kartu{align-content:start;gap:8px;transition:border-color .15s,transform .15s}
+.ruang-kartu:hover{transform:translateY(-2px)}
+.ruang-kartu.ikut{border-color:var(--hijau);background:linear-gradient(180deg,var(--pita),#fff 70%)}
+.ruang-kartu .lencana{justify-self:start}
+.ruang-kartu .tautan{color:var(--hijau-tua);font-weight:600}
+.ruang-ikon{font-size:1.8rem;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--pita);border-radius:14px}
+.ruang-ikon.besar{font-size:2.3rem;width:68px;height:68px;border-radius:18px;flex:none}
+.ruang-kepala-divisi{display:grid;gap:12px}
+.ruang-fokus{display:grid;gap:6px;padding-left:1.2em}
+.ruang-kunci{background:var(--latar);border-style:dashed}
+.ruang-pesan{align-items:start}
+.ruang-pesan .lencana{margin-left:8px}
+.ruang-teks{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+@media (max-width:820px){.ruang-ikon-divisi{display:none}.ruang-gambar{min-height:220px!important}}

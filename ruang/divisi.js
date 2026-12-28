@@ -1,0 +1,36 @@
+// Daftar divisi Ruang Kolaborasi. Ubah teks di sini untuk mengganti nama, ikon, atau fokus kerja.
+// Kunci (slug) jangan diubah setelah ada anggota: kunci dipakai di database (kolaborator.divisi dan ruang/{kunci}).
+// Menambah divisi baru: tambahkan di sini DAN di daftar DIVISI pada tim/firestore.rules, lalu tempel ulang aturannya.
+export const DIVISI = [
+  { kunci: "restorasi", ikon: "🌳", nama: "Restorasi dan Agroforestri",
+    ringkas: "Merancang dan merawat hutan berlapis di lahan kritis.",
+    fokus: ["Rancangan tanam: bambu, pohon asli setempat, dan tanaman pangan", "Pembibitan dan jadwal penanaman", "Perawatan dan penyulaman bibit"] },
+  { kunci: "lapangan", ikon: "🧭", nama: "Lapangan dan Logistik",
+    ringkas: "Menyiapkan lokasi, alat, bibit, dan orang di lapangan.",
+    fokus: ["Survei lahan dan akses lokasi", "Pengadaan dan pengiriman bibit serta alat", "Keselamatan kerja di lapangan"] },
+  { kunci: "pemetaan", ikon: "🛰️", nama: "Pemetaan dan Pemantauan",
+    ringkas: "Memetakan lahan dan mengukur pemulihannya dari waktu ke waktu.",
+    fokus: ["Peta batas lahan dan titik tanam", "Citra satelit dan foto udara", "Indikator tutupan lahan dan tingkat hidup bibit"] },
+  { kunci: "riset", ikon: "🔬", nama: "Riset dan Keanekaragaman Hayati",
+    ringkas: "Mempelajari tanah, air, tumbuhan, dan satwa di lokasi proyek.",
+    fokus: ["Uji tanah dan air", "Inventarisasi tumbuhan dan satwa", "Kerja sama dengan kampus dan peneliti"] },
+  { kunci: "masyarakat", ikon: "🤝", nama: "Pemberdayaan Masyarakat",
+    ringkas: "Bekerja bersama warga sekitar lahan sebagai pemilik masa depannya.",
+    fokus: ["Musyawarah dan kesepakatan dengan warga", "Pelatihan dan pekerjaan untuk warga", "Penyaluran Dana Warga"] },
+  { kunci: "komunikasi", ikon: "📣", nama: "Komunikasi dan Edukasi",
+    ringkas: "Menceritakan pekerjaan di lapangan dan mengajak lebih banyak orang.",
+    fokus: ["Foto, video, dan tulisan dari lapangan", "Media sosial dan situs", "Materi edukasi untuk sekolah dan komunitas"] },
+  { kunci: "kemitraan", ikon: "🌐", nama: "Kemitraan dan Pendanaan",
+    ringkas: "Menghubungkan proyek dengan mitra, CSR, dan pendana.",
+    fokus: ["Proposal dan presentasi mitra", "Program CSR perusahaan", "Hibah dan pendanaan lingkungan"] },
+  { kunci: "keuangan", ikon: "📒", nama: "Keuangan dan Transparansi",
+    ringkas: "Menjaga setiap rupiah tercatat dan terbuka untuk publik.",
+    fokus: ["Pencatatan Buku Kas Publik", "Verifikasi transaksi", "Laporan alokasi dana proyek"] },
+  { kunci: "teknologi", ikon: "💻", nama: "Teknologi",
+    ringkas: "Membangun alat digital untuk restorasi yang terbuka.",
+    fokus: ["Situs dan aplikasi Dareindo", "Aplikasi Benih", "Data dan dasbor transparansi"] },
+  { kunci: "hukum", ikon: "⚖️", nama: "Hukum dan Perizinan",
+    ringkas: "Memastikan lahan, kerja sama, dan izin berdiri di atas dasar yang sah.",
+    fokus: ["Perjanjian sewa lahan dan kemitraan", "Perizinan usaha dan lingkungan", "Perlindungan data dan hak warga"] },
+];
+export const CARI = Object.fromEntries(DIVISI.map(d => [d.kunci, d]));

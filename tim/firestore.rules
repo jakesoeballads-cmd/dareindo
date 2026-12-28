@@ -88,5 +88,42 @@ service cloud.firestore {
       allow read: if aktif();
       allow create, update, delete: if admin();
     }
+
+    // ---------------------------------------------------------------- Ruang Kolaborasi (dareindo.com/ruang/)
+    // Siapa pun boleh mendaftar sendiri. Akun seperti itu hanya punya kolaborator/{uid} (bukan anggota/{uid}),
+    // jadi tetap tidak bisa membaca data internal di atas. Papan divisi hanya untuk email yang sudah diverifikasi
+    // dan sudah bergabung di divisi itu, atau anggota tim yang aktif. Daftar DIVISI harus sama dengan ruang/divisi.js.
+    function terverifikasi() { return masuk() && request.auth.token.email_verified == true; }
+    function dokKolab() { return /databases/$(database)/documents/kolaborator/$(request.auth.uid); }
+    function divisiSah(v) { return v is list && v.size() <= 10
+      && v.hasOnly(['restorasi', 'lapangan', 'pemetaan', 'riset', 'masyarakat', 'komunikasi', 'kemitraan', 'keuangan', 'teknologi', 'hukum']); }
+    function namaSah(v) { return v is string && v.size() >= 2 && v.size() <= 80; }
+    function ikutDivisi(d) { return aktif() || (terverifikasi() && exists(dokKolab()) && get(dokKolab()).data.divisi.hasAny([d])); }
+
+    match /kolaborator/{uid} {
+      allow get: if saya(uid) || admin();
+      allow list: if admin();
+      allow create: if saya(uid)
+        && request.resource.data.keys().hasOnly(['nama', 'email', 'divisi', 'dibuat'])
+        && namaSah(request.resource.data.nama) && request.resource.data.email == request.auth.token.email
+        && divisiSah(request.resource.data.divisi) && request.resource.data.dibuat == request.time;
+      allow update: if saya(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama', 'divisi'])
+        && namaSah(request.resource.data.nama) && divisiSah(request.resource.data.divisi);
+      allow delete: if saya(uid) || admin();
+    }
+
+    match /ruang/{divisi}/pesan/{id} {
+      allow read: if admin() || ikutDivisi(divisi);
+      allow create: if ikutDivisi(divisi)
+        && request.resource.data.keys().hasOnly(['uid', 'nama', 'isi', 'tim', 'dibuat'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.isi is string && request.resource.data.isi.size() > 0 && request.resource.data.isi.size() <= 2000
+        && request.resource.data.dibuat == request.time
+        && request.resource.data.tim == aktif()
+        && request.resource.data.nama == (aktif() ? get(dokAnggota()).data.nama : get(dokKolab()).data.nama);
+      allow update: if false;
+      allow delete: if admin() || (masuk() && resource.data.uid == request.auth.uid);
+    }
   }
 }

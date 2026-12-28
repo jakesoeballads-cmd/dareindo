@@ -7,7 +7,7 @@ Ruang kerja internal: halaman sambutan, masuk dengan email + kata sandi, dasbor 
 - `index.html` halaman aplikasi (noindex, tidak ditautkan dari menu situs)
 - `aplikasi/aplikasi.js` tampilan, `aplikasi/data.js` lapisan data (Firebase atau demo)
 - `aplikasi/konfigurasi.js` konfigurasi Firebase. Proyek: dareindo-contributor-dashboard. apiKey kosong = mode demo
-- `aplikasi/firebase-sdk.js` SDK Firebase yang dibundel (firebase@13.4.0: app, auth, firestore)
+- `aplikasi/firebase-sdk.js` SDK Firebase yang dibundel (firebase@13.4.0: app, auth, firestore). Dipakai juga oleh `/ruang/`
 - `firestore.rules` aturan keamanan database
 
 ## Menyiapkan Firebase (sekali saja)
@@ -40,14 +40,27 @@ dimasukkan, lalu menambahkannya di menu **Data kontributor** (bisa menempel isi 
   `python3 _src/build.py` dari formulir di `_src/pages/kontribusi/`. Jangan edit file itu langsung.
 - Setelah aturan di `firestore.rules` berubah, tempel ulang seluruh isinya di Firebase Console > Firestore > Rules > Publish.
 
+## Ruang Kolaborasi (dareindo.com/ruang/)
+
+Tombol "Ruang Kolaborasi" di hero Beranda membuka `/ruang/` (kode di folder `ruang/`, ditulis tangan). Siapa pun boleh
+mendaftar dengan email + kata sandi, lalu wajib memverifikasi email, kemudian memilih divisi dan menulis di papan diskusi divisi itu.
+
+- Proyek Firebase sama dengan aplikasi tim. Anggota tim yang aktif masuk dengan akun yang sama dan bisa membuka semua divisi.
+- Koleksi `kolaborator/{uid}` (nama, email, divisi, dibuat): hanya pemilik akun dan admin. Admin melihatnya di menu **Ruang Kolaborasi**.
+- Koleksi `ruang/{divisi}/pesan/{id}`: dibaca dan ditulis oleh anggota divisi itu yang emailnya terverifikasi, dan oleh anggota tim aktif.
+  Penulis dan admin bisa menghapus pesan.
+- Daftar divisi ada di `ruang/divisi.js`. Menambah divisi: tambahkan di sana DAN di `divisiSah` pada `firestore.rules`, lalu tempel ulang aturannya.
+- Authentication > Sign-in method > Email/Password harus mengizinkan pendaftaran (default: ya).
+- Opsional: Authentication > Templates > Email address verification, ubah ke Bahasa Indonesia.
+
 ## Catatan
 
 - **Setiap kali file di `aplikasi/` berubah, naikkan angka `?v=` (mis. `?v=20261224`) di `index.html` dan di semua baris
-  `import ... from "./....js?v=..."`** (aplikasi.js, data.js, kontributor.js), dengan angka yang sama di semua tempat.
+  `import ... from "./....js?v=..."`** (aplikasi.js, data.js, kontributor.js, dan file di `ruang/`), dengan angka yang sama di semua tempat.
   Tanpa itu, ponsel yang pernah membuka aplikasi bisa terus memakai versi lama dari cache.
 
-- Siapa pun bisa membuat akun Firebase lewat API, tetapi tanpa dokumen `anggota/{uid}` yang dibuat admin
-  akun itu tidak bisa membaca data apa pun (lihat `firestore.rules`).
+- Siapa pun bisa membuat akun Firebase (memang dibuka untuk Ruang Kolaborasi), tetapi tanpa dokumen `anggota/{uid}`
+  yang dibuat admin akun itu tidak bisa membaca data tim apa pun; hanya profilnya sendiri dan papan divisi yang ia ikuti (lihat `firestore.rules`).
 - Foto laporan diperkecil (maks. 1280 px) dan disimpan di Firestore, bukan Cloud Storage, agar tetap di paket gratis.
   Paket gratis: 1 GiB data, 50.000 baca dan 20.000 tulis per hari.
 - Menonaktifkan anggota memblokir akses datanya. Untuk menghapus akun login sepenuhnya, hapus di Authentication > Users.
