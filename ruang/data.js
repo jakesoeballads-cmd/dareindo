@@ -5,9 +5,23 @@
 //  - Papan diskusi ruang/{divisi}/pesan/{id} terbuka bila divisi itu ada di divisi DAN akses.
 //  - Akun kolaborator TIDAK punya dokumen anggota/{uid}, jadi tidak bisa membaca data internal tim (lihat tim/firestore.rules).
 // Tambahkan ?demo=1 pada alamat untuk mode demo (data hanya di browser ini, tanpa Firebase).
-import { FIREBASE } from "/tim/aplikasi/konfigurasi.js?v=2026122802";
+import { FIREBASE } from "/tim/aplikasi/konfigurasi.js?v=2026122803";
 
 export const MAKS_PESAN = 2000;
+
+// Pemberitahuan email ke Dareindo setiap ada pengajuan akses, lewat FormSubmit (formsubmit.co, gratis, tanpa server).
+// Kiriman pertama memicu email aktivasi ke alamat ini; klik "Activate Form" sekali, setelah itu pemberitahuan masuk.
+export const EMAIL_PEMBERITAHUAN = "contribute@dareindo.com";
+export async function beritahuPengajuan(isi) {
+  if (/[?&]demo=1/.test(location.search)) return;
+  try {
+    await fetch("https://formsubmit.co/ajax/" + EMAIL_PEMBERITAHUAN, {
+      method: "POST", referrerPolicy: "origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _subject: "Pengajuan akses Ruang Kolaborasi: " + isi.Nama, _template: "table", _captcha: "false", ...isi }),
+    });
+  } catch { /* pemberitahuan gagal tidak boleh menggagalkan pengajuan */ }
+}
 
 export async function buatData() {
   if (FIREBASE.apiKey && !/[?&]demo=1/.test(location.search)) return dataFirebase();
@@ -15,7 +29,7 @@ export async function buatData() {
 }
 
 async function dataFirebase() {
-  const F = await import("/tim/aplikasi/firebase-sdk.js?v=2026122802");
+  const F = await import("/tim/aplikasi/firebase-sdk.js?v=2026122803");
   const app = F.initializeApp(FIREBASE);
   const auth = F.getAuth(app);
   const db = F.initializeFirestore(app, {});

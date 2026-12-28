@@ -1,7 +1,7 @@
 // Ruang Kolaborasi Dareindo: divisi terbuka tanpa akun; ajukan akses (relawan / berbayar) untuk ikut papan diskusi.
 // Rute hash: #/ (semua divisi), #/divisi/<kunci>, #/ajukan/<kunci>, #/masuk, #/profil.
-import { buatData, MAKS_PESAN } from "./data.js?v=2026122802";
-import { DIVISI, CARI } from "./divisi.js?v=2026122802";
+import { buatData, MAKS_PESAN, beritahuPengajuan } from "./data.js?v=2026122803";
+import { DIVISI, CARI } from "./divisi.js?v=2026122803";
 
 const $ = s => document.querySelector(s);
 function h(tag, props, ...anak) {
@@ -179,6 +179,8 @@ function halamanAjukan(pilih) {
     try {
       if (S) { await D.ajukan(S, isian); S = await D.sesi(); }
       else S = await D.daftar(nama.value.trim(), email.value.trim(), sandi.value, isian);
+      beritahuPengajuan({ Nama: namaSaya(), Email: S.email, Divisi: divisi.map(k => CARI[k].nama).join(", "), Sebagai: NAMA_MINAT[isian.minat], Cerita: isian.pesan || "-",
+        Tinjau: location.origin + "/tim/#/admin-kolaborator" });
       $("#app main").replaceChildren(terkirim());
     } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
     finally { tombol.disabled = false; }

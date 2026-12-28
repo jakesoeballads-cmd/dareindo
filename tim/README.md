@@ -54,6 +54,8 @@ aplikasi tim; setelah disetujui (dan email terverifikasi) papan diskusi divisi i
   Penulis dan admin bisa menghapus pesan.
 - Daftar divisi ada di `ruang/divisi.js`. Menambah divisi: tambahkan di sana DAN di `divisiSah` pada `firestore.rules`, lalu tempel ulang aturannya.
 - Authentication > Sign-in method > Email/Password harus mengizinkan pendaftaran (default: ya).
+- Pemberitahuan pengajuan baru dikirim ke contribute@dareindo.com lewat FormSubmit (`EMAIL_PEMBERITAHUAN` di `ruang/data.js`).
+  Pengajuan pertama memicu email aktivasi dari FormSubmit: klik **Activate Form** sekali.
 - Opsional: Authentication > Templates > Email address verification, ubah ke Bahasa Indonesia.
 
 ## Catatan
