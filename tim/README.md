@@ -42,12 +42,15 @@ dimasukkan, lalu menambahkannya di menu **Data kontributor** (bisa menempel isi 
 
 ## Ruang Kolaborasi (dareindo.com/ruang/)
 
-Tombol "Ruang Kolaborasi" di hero Beranda membuka `/ruang/` (kode di folder `ruang/`, ditulis tangan). Siapa pun boleh
-mendaftar dengan email + kata sandi, lalu wajib memverifikasi email, kemudian memilih divisi dan menulis di papan diskusi divisi itu.
+Tombol "Ruang Kolaborasi" di hero Beranda membuka `/ruang/` (kode di folder `ruang/`, ditulis tangan). Daftar divisi terbuka
+tanpa login. Pengunjung memilih divisi lalu **Ajukan akses** sebagai relawan, kontributor berbayar, atau keduanya; formulir itu
+sekaligus membuat akun (email + kata sandi) dan mengirim email verifikasi. Admin menyetujui atau menolak di menu **Ruang Kolaborasi**
+aplikasi tim; setelah disetujui (dan email terverifikasi) papan diskusi divisi itu terbuka. Kabari pendaftar lewat email secara manual.
 
 - Proyek Firebase sama dengan aplikasi tim. Anggota tim yang aktif masuk dengan akun yang sama dan bisa membuka semua divisi.
-- Koleksi `kolaborator/{uid}` (nama, email, divisi, dibuat): hanya pemilik akun dan admin. Admin melihatnya di menu **Ruang Kolaborasi**.
-- Koleksi `ruang/{divisi}/pesan/{id}`: dibaca dan ditulis oleh anggota divisi itu yang emailnya terverifikasi, dan oleh anggota tim aktif.
+- Koleksi `kolaborator/{uid}` (nama, email, divisi = diajukan, akses = disetujui admin, minat, pesan, dibuat): hanya pemilik akun dan admin.
+  Hanya admin yang bisa mengisi `akses`.
+- Koleksi `ruang/{divisi}/pesan/{id}`: dibaca dan ditulis oleh kontributor yang disetujui di divisi itu dan emailnya terverifikasi, dan oleh anggota tim aktif.
   Penulis dan admin bisa menghapus pesan.
 - Daftar divisi ada di `ruang/divisi.js`. Menambah divisi: tambahkan di sana DAN di `divisiSah` pada `firestore.rules`, lalu tempel ulang aturannya.
 - Authentication > Sign-in method > Email/Password harus mengizinkan pendaftaran (default: ya).

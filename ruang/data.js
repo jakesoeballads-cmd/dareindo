@@ -1,9 +1,11 @@
 // Lapisan data Ruang Kolaborasi. Memakai proyek Firebase yang sama dengan aplikasi tim (tim/aplikasi/konfigurasi.js).
-//  - Siapa pun boleh mendaftar (email + kata sandi), lalu wajib memverifikasi email.
-//  - Profil publik ada di kolaborator/{uid}; papan diskusi divisi di ruang/{divisi}/pesan/{id}.
+//  - Daftar divisi bisa dilihat tanpa akun. Untuk ikut, orang mengajukan akses (membuat akun email + kata sandi)
+//    dengan pilihan relawan / kontributor berbayar / keduanya, lalu memverifikasi email.
+//  - kolaborator/{uid}: divisi = yang diajukan, akses = yang sudah disetujui admin (hanya admin yang mengisi).
+//  - Papan diskusi ruang/{divisi}/pesan/{id} terbuka bila divisi itu ada di divisi DAN akses.
 //  - Akun kolaborator TIDAK punya dokumen anggota/{uid}, jadi tidak bisa membaca data internal tim (lihat tim/firestore.rules).
 // Tambahkan ?demo=1 pada alamat untuk mode demo (data hanya di browser ini, tanpa Firebase).
-import { FIREBASE } from "/tim/aplikasi/konfigurasi.js?v=2026122801";
+import { FIREBASE } from "/tim/aplikasi/konfigurasi.js?v=2026122802";
 
 export const MAKS_PESAN = 2000;
 
@@ -13,7 +15,7 @@ export async function buatData() {
 }
 
 async function dataFirebase() {
-  const F = await import("/tim/aplikasi/firebase-sdk.js?v=2026122801");
+  const F = await import("/tim/aplikasi/firebase-sdk.js?v=2026122802");
   const app = F.initializeApp(FIREBASE);
   const auth = F.getAuth(app);
   const db = F.initializeFirestore(app, {});
@@ -32,9 +34,9 @@ async function dataFirebase() {
   return {
     demo: false,
     sesi,
-    async daftar(nama, email, sandi) {
+    async daftar(nama, email, sandi, { divisi, minat, pesan }) {
       const { user } = await F.createUserWithEmailAndPassword(auth, email, sandi);
-      await F.setDoc(ref("kolaborator", user.uid), { nama, email: user.email, divisi: [], dibuat: F.serverTimestamp() });
+      await F.setDoc(ref("kolaborator", user.uid), { nama, email: user.email, divisi, minat, pesan, dibuat: F.serverTimestamp() });
       await F.sendEmailVerification(user, balik.verifikasi).catch(() => {});
       return sesi();
     },
@@ -44,10 +46,11 @@ async function dataFirebase() {
     async kirimVerifikasi() { await F.sendEmailVerification(auth.currentUser, balik.verifikasi); },
     // Setelah pengguna mengeklik tautan di email: muat ulang akun dan token agar aturan database melihat email_verified.
     async cekVerifikasi() { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); return sesi(); },
-    async simpanDivisi(s, divisi) {
-      if (s.profil) await F.updateDoc(ref("kolaborator", s.uid), { divisi });
-      else await F.setDoc(ref("kolaborator", s.uid), { nama: (s.tim && s.tim.nama) || s.email.split("@")[0], email: s.email, divisi, dibuat: F.serverTimestamp() });
+    async ajukan(s, { divisi, minat, pesan }) {
+      if (s.profil) await F.updateDoc(ref("kolaborator", s.uid), { divisi, minat, pesan });
+      else await F.setDoc(ref("kolaborator", s.uid), { nama: (s.tim && s.tim.nama) || s.email.split("@")[0], email: s.email, divisi, minat, pesan, dibuat: F.serverTimestamp() });
     },
+    async keluarDivisi(s, kunci) { await F.updateDoc(ref("kolaborator", s.uid), { divisi: s.profil.divisi.filter(k => k !== kunci) }); },
     async ubahNama(nama) { await F.updateDoc(ref("kolaborator", auth.currentUser.uid), { nama }); },
     pesan: {
       daftar: async (divisi) => (await F.getDocs(F.query(col("ruang", divisi, "pesan"), F.orderBy("dibuat", "desc"), F.limit(50))))
@@ -61,7 +64,7 @@ async function dataFirebase() {
 function dataDemo() {
   const KUNCI = "dareindo-ruang-demo-v1", H = 864e5, kini = Date.now();
   const awal = () => ({
-    akun: [{ uid: "u1", email: "demo@contoh.id", sandi: "demo1234", terverifikasi: true, profil: { nama: "Dewi Anggraini", divisi: ["restorasi", "komunikasi"] } }],
+    akun: [{ uid: "u1", email: "demo@contoh.id", sandi: "demo1234", terverifikasi: true, profil: { nama: "Dewi Anggraini", divisi: ["restorasi", "komunikasi"], akses: ["restorasi"], minat: "relawan", pesan: "" } }],
     pesan: {
       restorasi: [
         { id: "m2", uid: "t1", nama: "Jake Soe", tim: true, isi: "Selamat datang di divisi Restorasi. Minggu ini kita menyusun daftar tumbuhan asli setempat untuk blok A.", dibuat: kini - 3 * 3600e3 },
@@ -78,9 +81,9 @@ function dataDemo() {
   return {
     demo: true,
     sesi,
-    async daftar(nama, email, sandi) {
+    async daftar(nama, email, sandi, { divisi, minat, pesan }) {
       if (db.akun.some(a => a.email === email)) throw { code: "auth/email-already-in-use" };
-      const a = { uid: Math.random().toString(36).slice(2, 10), email, sandi, terverifikasi: false, profil: { nama, divisi: [] } };
+      const a = { uid: Math.random().toString(36).slice(2, 10), email, sandi, terverifikasi: false, profil: { nama, divisi, minat, pesan } };
       db.akun.push(a); db.sesi = a.uid; simpan(); return sesi();
     },
     async masuk(email, sandi) { const a = db.akun.find(x => x.email === email && x.sandi === sandi); if (!a) throw { code: "auth/invalid-credential" }; db.sesi = a.uid; simpan(); return sesi(); },
@@ -88,7 +91,10 @@ function dataDemo() {
     async lupaSandi() { return tunda(); },
     async kirimVerifikasi() { return tunda(); },
     async cekVerifikasi() { akun().terverifikasi = true; simpan(); return sesi(); },
-    async simpanDivisi(s, divisi) { akun().profil.divisi = divisi; simpan(); return tunda(); },
+    async ajukan(s, u) { Object.assign(akun().profil, u); simpan(); return tunda(); },
+    async keluarDivisi(s, k) { akun().profil.divisi = akun().profil.divisi.filter(x => x !== k); simpan(); return tunda(); },
+    // Hanya di demo: anggap admin langsung menyetujui, agar papan diskusi bisa dicoba.
+    async setujuiDemo() { akun().profil.akses = [...akun().profil.divisi]; simpan(); return tunda(); },
     async ubahNama(nama) { akun().profil.nama = nama; simpan(); return tunda(); },
     pesan: {
       daftar: async (d) => tunda([...(db.pesan[d] || [])].sort((a, b) => b.dibuat - a.dibuat)),
