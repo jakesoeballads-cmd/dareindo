@@ -2,8 +2,8 @@
 // pilihan menampilkannya di bagian "Kontributor kami" (dareindo.com/kontribusi/#kontributor-kami).
 // Pendaftaran masuk lewat email. Admin memilih siapa yang dimasukkan; isi email bisa ditempel
 // agar kolom terisi sendiri.
-import { PILIHAN } from "./bidang.js?v=2026122402";
-import { bolehTampil, fotoKontributor } from "./data.js?v=2026122402";
+import { PILIHAN } from "./bidang.js?v=2026122801";
+import { bolehTampil, fotoKontributor } from "./data.js?v=2026122801";
 
 export const STATUS = [["baru", "Baru masuk"], ["dihubungi", "Sudah dihubungi"], ["aktif", "Aktif"], ["tidak_aktif", "Tidak aktif"]];
 const labelStatus = s => (STATUS.find(x => x[0] === s) || [, s || "–"])[1];

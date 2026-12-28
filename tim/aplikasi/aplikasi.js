@@ -1,7 +1,8 @@
 // Aplikasi alur kerja tim Dareindo: sambutan, masuk, dasbor anggota dan admin.
 // Rute memakai hash (#/jam, #/tugas, ...) agar berjalan di GitHub Pages tanpa server.
-import { buatData, PERAN, MAKS_JAM } from "./data.js?v=2026122402";
-import { halamanKontributor } from "./kontributor.js?v=2026122402";
+import { buatData, PERAN, MAKS_JAM } from "./data.js?v=2026122801";
+import { halamanKontributor } from "./kontributor.js?v=2026122801";
+import { DIVISI } from "/ruang/divisi.js?v=2026122801";
 
 const J = 3600e3, H = 864e5, WIB = 7 * J;
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
@@ -55,7 +56,7 @@ const RUTE_ANGGOTA = [
   ["dasbor", "Beranda", "🏠"], ["jam", "Jam kerja", "⏱"], ["tugas", "Tugas", "✅"],
   ["laporan", "Laporan lapangan", "📍"], ["pengumuman", "Pengumuman", "📣"], ["profil", "Profil", "👤"],
 ];
-const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-kontributor", "Data kontributor", "🌱"], ["admin-rekap", "Rekap jam", "📊"]];
+const RUTE_ADMIN = [["admin-anggota", "Anggota tim", "👥"], ["admin-kontributor", "Data kontributor", "🌱"], ["admin-kolaborator", "Ruang Kolaborasi", "🤝"], ["admin-rekap", "Rekap jam", "📊"]];
 
 async function mulai() {
   D = await buatData();
@@ -128,6 +129,17 @@ const kepala = (judul, ket, ...aksi) => h("div", { class: "kepala-isi" }, h("div
 
 /* ------------------------------------------------------------ Halaman */
 const HALAMAN = {
+  async "admin-kolaborator"() {
+    const list = await D.kolaborator.daftar();
+    const nm = Object.fromEntries(DIVISI.map(d => [d.kunci, d.ikon + " " + d.nama]));
+    const per = DIVISI.map(d => [d, list.filter(k => (k.divisi || []).includes(d.kunci)).length]);
+    return [kepala("Ruang Kolaborasi", "Orang yang mendaftar sendiri di dareindo.com/ruang/. Mereka hanya bisa membuka papan divisi yang mereka ikuti, tidak bisa melihat data tim.", h("a", { class: "tombol", href: "/ruang/", text: "Buka Ruang Kolaborasi" })),
+      h("div", { class: "kotak" }, h("h2", { text: "Anggota per divisi" }), h("div", { class: "baris" }, per.map(([d, n]) => h("span", { class: "lencana", text: d.ikon + " " + d.nama + ": " + n })))),
+      h("div", { class: "kotak" }, h("h2", null, "Pendaftar ", h("span", { class: "redup", text: "(" + list.length + ")" })),
+        list.length ? h("div", { class: "tabelwrap" }, h("table", null, h("thead", null, h("tr", null, ["Nama", "Email", "Divisi", "Terdaftar"].map(t => h("th", { text: t })))),
+          h("tbody", null, list.map(k => h("tr", null, h("td", { text: k.nama }), h("td", null, h("a", { href: "mailto:" + k.email, text: k.email })), h("td", { class: "kecil", text: (k.divisi || []).map(x => nm[x] || x).join(", ") || "–" }), h("td", { class: "kecil", text: k.dibuat ? tgl(k.dibuat) : "" }))))))
+          : h("p", { class: "kosong", text: "Belum ada pendaftar." }))];
+  },
   async dasbor() {
     const ws = awalMinggu(Date.now());
     const [jam, tugas, peng] = await Promise.all([D.jam.daftar({ userId: saya.id, dari: ws, sampai: ws + 7 * H }), D.tugas.daftar(), D.pengumuman.daftar()]);
