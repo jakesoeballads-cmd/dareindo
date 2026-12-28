@@ -1,7 +1,7 @@
-// Ruang Kolaborasi Dareindo: daftar atau masuk, verifikasi email, lalu ruang kerja per divisi.
-// Rute hash: #/ (sambutan atau beranda), #/masuk, #/daftar, #/divisi/<kunci>, #/profil.
-import { buatData, MAKS_PESAN } from "./data.js?v=2026122801";
-import { DIVISI, CARI } from "./divisi.js?v=2026122801";
+// Ruang Kolaborasi Dareindo: divisi terbuka tanpa akun; ajukan akses (relawan / berbayar) untuk ikut papan diskusi.
+// Rute hash: #/ (semua divisi), #/divisi/<kunci>, #/ajukan/<kunci>, #/masuk, #/profil.
+import { buatData, MAKS_PESAN } from "./data.js?v=2026122802";
+import { DIVISI, CARI } from "./divisi.js?v=2026122802";
 
 const $ = s => document.querySelector(s);
 function h(tag, props, ...anak) {
@@ -31,6 +31,8 @@ const GALAT = {
 const pesanGalat = e => (e && GALAT[e.code]) || (e && e.message) || "Terjadi kesalahan. Coba lagi.";
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const waktu = ms => { const d = new Date(ms + 7 * 3600e3), p = n => String(n).padStart(2, "0"); return d.getUTCDate() + " " + BULAN[d.getUTCMonth()] + ", " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + " WIB"; };
+const MINAT = [["relawan", "Relawan", "Membantu tanpa bayaran, sesuai waktu luang Anda."], ["berbayar", "Kontributor berbayar", "Bekerja dengan imbalan untuk tugas yang disepakati."], ["keduanya", "Keduanya bisa", "Terbuka untuk dua-duanya, tergantung kebutuhan."]];
+const NAMA_MINAT = Object.fromEntries(MINAT.map(m => [m[0], m[1]]));
 
 let D, S = null;
 
@@ -41,134 +43,93 @@ async function mulai() {
   tampil();
 }
 const rute = () => location.hash.replace(/^#\/?/, "").split("/");
-const bolehMasuk = () => S && (S.terverifikasi || S.tim);
-const divisiSaya = () => (S.profil && S.profil.divisi) || [];
+const diajukan = () => (S && S.profil && S.profil.divisi) || [];
+const disetujui = () => (S && S.profil && S.profil.akses) || [];
+// "anggota" = boleh membuka papan, "menunggu" = sudah diajukan, null = belum.
+const status = k => !S ? null : S.tim ? "anggota" : diajukan().includes(k) ? (disetujui().includes(k) && S.terverifikasi ? "anggota" : "menunggu") : null;
 
 async function tampil() {
   scrollTo(0, 0);
   const [r, arg] = rute();
-  const app = $("#app");
-  if (!S) return app.replaceChildren(r === "daftar" ? halamanDaftar() : r === "masuk" ? halamanMasuk() : halamanSambutan());
-  if (!bolehMasuk()) return app.replaceChildren(halamanVerifikasi());
   const isi = h("main", { class: "ruang-isi" }, h("p", { class: "memuat", text: "Memuat…" }));
-  app.replaceChildren(...[pitaDemo(), kepalaAtas(), isi].filter(Boolean));
+  $("#app").replaceChildren(...[pitaDemo(), kepalaAtas(), pitaVerifikasi(), isi].filter(Boolean));
   try {
-    const bagian = r === "divisi" && CARI[arg] ? await halamanDivisi(CARI[arg]) : r === "profil" ? halamanProfil() : halamanBeranda();
+    const bagian = r === "divisi" && CARI[arg] ? await halamanDivisi(CARI[arg])
+      : r === "ajukan" ? halamanAjukan(CARI[arg] ? arg : null)
+      : r === "masuk" ? (S ? (location.hash = "#/", []) : halamanMasuk())
+      : r === "profil" && S ? halamanProfil()
+      : halamanBeranda();
     isi.replaceChildren(...bagian.filter(Boolean));
   } catch (e) { isi.replaceChildren(h("div", { class: "info peringatan", text: pesanGalat(e) })); }
 }
 
-/* ------------------------------------------------------------ Sebelum masuk */
-function pitaDemo() { return D.demo ? h("div", { class: "pita-demo" }, "Mode demo: data hanya tersimpan di browser ini. Coba masuk dengan demo@contoh.id, sandi demo1234. ", h("button", { class: "polos kecil", text: "Atur ulang", onclick: () => D.aturUlang() })) : null; }
+/* ------------------------------------------------------------ Kerangka */
+function pitaDemo() {
+  return D.demo ? h("div", { class: "pita-demo" }, "Mode demo: data hanya di browser ini. Akun contoh demo@contoh.id, sandi demo1234. ",
+    S && diajukan().some(k => !disetujui().includes(k)) ? h("button", { class: "polos kecil", text: "Setujui pengajuan saya", onclick: async () => { await D.setujuiDemo(); S = await D.sesi(); tampil(); } }) : null,
+    h("button", { class: "polos kecil", text: "Atur ulang", onclick: () => D.aturUlang() })) : null;
+}
 function merek() {
-  return h("a", { class: "merek", href: "/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "Dareindo" }), h("span", { text: "Ruang Kolaborasi" })));
+  return h("a", { class: "merek", href: "#/" }, h("img", { src: "/assets/logo/dareindo-logo-spanduk.svg", alt: "" }), h("div", null, h("b", { text: "Dareindo" }), h("span", { text: "Ruang Kolaborasi" })));
 }
-function bingkai(judul, ket, ...panel) {
-  return h("div", null, pitaDemo(), h("div", { class: "sambutan" },
-    h("div", { class: "gambar ruang-gambar" }, h("h1", { text: judul }), h("p", { text: ket }),
-      h("ul", { class: "ruang-ikon-divisi", "aria-label": "Divisi" }, DIVISI.map(d => h("li", { title: d.nama }, h("span", { "aria-hidden": "true", text: d.ikon }), d.nama)))),
-    h("div", { class: "panel" }, merek(), ...panel)));
-}
-function halamanSambutan() {
-  return bingkai("Ruang Kolaborasi.", "Ruang kerja bersama untuk memulihkan lahan kritis. Pilih divisi, temui orang-orang yang bekerja di bidang yang sama, dan ikut berdiskusi.",
-    h("div", { style: "display:grid;gap:10px" }, h("h2", { text: "Mari bekerja bersama" }),
-      h("p", { class: "redup", text: "Terbuka untuk siapa saja yang peduli pada pemulihan alam: pegiat, peneliti, mahasiswa, warga, dan mitra." })),
-    h("div", { class: "baris" }, h("a", { class: "tombol utama", href: "#/masuk", text: "Masuk" }), h("a", { class: "tombol", href: "#/daftar", text: "Daftar gratis" })),
-    h("p", { class: "redup kecil" }, "Anggota tim Dareindo bisa masuk dengan akun yang sama seperti di ", h("a", { href: "/tim/", text: "aplikasi kontributor" }), "."));
-}
-function formMasukDaftar(daftar) {
-  const galat = h("p", { class: "galat", hidden: true });
-  const nama = h("input", { required: true, maxlength: 80, minlength: 2, autocomplete: "name", id: "nama" });
-  const email = h("input", { type: "email", required: true, autocomplete: "username", id: "email" });
-  const sandi = h("input", { type: "password", required: true, minlength: daftar ? 8 : null, autocomplete: daftar ? "new-password" : "current-password", id: "sandi" });
-  const setuju = h("input", { type: "checkbox", required: true });
-  const tombol = h("button", { class: "utama", type: "submit", text: daftar ? "Buat akun" : "Masuk" });
-  const form = h("form", { class: "formulir", onsubmit: async ev => {
-    ev.preventDefault(); galat.hidden = true; tombol.disabled = true;
-    try {
-      S = daftar ? await D.daftar(nama.value.trim(), email.value.trim(), sandi.value) : await D.masuk(email.value.trim(), sandi.value);
-      location.hash = "#/"; tampil();
-    } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
-    finally { tombol.disabled = false; }
-  } },
-    daftar ? h("label", null, "Nama lengkap", nama) : null,
-    h("label", null, "Email", email),
-    h("label", null, daftar ? "Kata sandi (minimal 8 karakter)" : "Kata sandi", sandi),
-    daftar ? h("label", { class: "centang" }, setuju, h("span", null, "Saya setuju dengan ", h("a", { href: "/syarat/", target: "_blank", text: "Syarat" }), " dan ", h("a", { href: "/privasi/", target: "_blank", text: "Kebijakan Privasi" }), ". Nama saya terlihat oleh anggota divisi yang sama.")) : null,
-    galat, tombol);
-  return { form, email, galat };
-}
-function halamanMasuk() {
-  const { form, email, galat } = formMasukDaftar(false);
-  const lupa = h("button", { type: "button", class: "polos kecil", text: "Lupa kata sandi?", onclick: async () => {
-    if (!email.value.trim()) { galat.textContent = "Isi email Anda dulu, lalu tekan Lupa kata sandi."; galat.hidden = false; return; }
-    try { await D.lupaSandi(email.value.trim()); toast("Jika email terdaftar, tautan atur ulang sandi sudah dikirim."); } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
-  } });
-  return bingkai("Masuk ke Ruang Kolaborasi.", "Gunakan email dan kata sandi Anda.",
-    h("h2", { text: "Masuk" }), form,
-    h("div", { class: "baris antara" }, lupa, h("span", { class: "kecil" }, "Belum punya akun? ", h("a", { href: "#/daftar", text: "Daftar" }))));
-}
-function halamanDaftar() {
-  const { form } = formMasukDaftar(true);
-  return bingkai("Bergabung dengan Ruang Kolaborasi.", "Daftar gratis dengan email. Setelah itu, verifikasi email Anda dan pilih divisi yang ingin Anda ikuti.",
-    h("h2", { text: "Daftar" }), form,
-    h("p", { class: "kecil" }, "Sudah punya akun? ", h("a", { href: "#/masuk", text: "Masuk" })));
-}
-function halamanVerifikasi() {
-  const galat = h("p", { class: "galat", hidden: true });
-  return bingkai("Satu langkah lagi.", "Kami perlu memastikan email ini benar milik Anda sebelum membuka ruang divisi.",
-    h("h2", { text: "Verifikasi email Anda" }),
-    h("p", null, "Kami sudah mengirim tautan verifikasi ke ", h("b", { text: S.email }), ". Buka email itu, klik tautannya, lalu kembali ke sini."),
-    h("p", { class: "redup kecil", text: "Tidak ada di kotak masuk? Periksa folder Spam atau Promosi." }), galat,
-    h("div", { class: "baris" },
-      h("button", { class: "utama", text: "Saya sudah verifikasi", onclick: async () => {
-        S = await D.cekVerifikasi();
-        if (S.terverifikasi) { toast("Email terverifikasi. Selamat datang!"); tampil(); }
-        else { galat.textContent = "Email belum terverifikasi. Klik dulu tautan di email Anda."; galat.hidden = false; }
-      } }),
-      h("button", { text: "Kirim ulang email", onclick: async () => { try { await D.kirimVerifikasi(); toast("Email verifikasi dikirim ulang."); } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; } } })),
-    h("button", { class: "polos kecil", style: "justify-self:start", text: "Keluar", onclick: keluar }));
-}
-async function keluar() { await D.keluar(); S = null; location.hash = "#/"; tampil(); }
-
-/* ------------------------------------------------------------ Setelah masuk */
+const namaSaya = () => S ? (S.tim ? S.tim.nama : S.profil ? S.profil.nama : S.email) : "";
 function kepalaAtas() {
-  const nama = S.tim ? S.tim.nama : S.profil ? S.profil.nama : S.email;
   return h("header", { class: "ruang-atas" }, h("div", { class: "ruang-atas-isi" }, merek(),
     h("nav", { class: "baris" },
-      S.tim ? h("a", { class: "polos tombol kecil", href: "/tim/", text: "Aplikasi tim" }) : null,
-      h("a", { class: "polos tombol kecil", href: "#/profil", text: nama }),
-      h("button", { class: "polos kecil", text: "Keluar", onclick: keluar }))));
+      h("a", { class: "polos tombol kecil", href: "/", text: "dareindo.com" }),
+      S && S.tim ? h("a", { class: "polos tombol kecil", href: "/tim/", text: "Aplikasi tim" }) : null,
+      S ? [h("a", { class: "polos tombol kecil", href: "#/profil", text: namaSaya() }), h("button", { class: "polos kecil", text: "Keluar", onclick: keluar })]
+        : h("a", { class: "tombol kecil", href: "#/masuk", text: "Masuk" }))));
 }
+function pitaVerifikasi() {
+  if (!S || S.terverifikasi || S.tim) return null;
+  return h("div", { class: "ruang-pita" }, h("div", { class: "ruang-pita-isi" },
+    h("span", null, "Verifikasi email Anda: buka tautan yang kami kirim ke ", h("b", { text: S.email }), ". Periksa juga folder Spam."),
+    h("span", { class: "baris" },
+      h("button", { class: "utama kecil", text: "Saya sudah verifikasi", onclick: async () => { S = await D.cekVerifikasi(); toast(S.terverifikasi ? "Email terverifikasi. Terima kasih!" : "Email belum terverifikasi. Klik dulu tautan di email Anda."); tampil(); } }),
+      h("button", { class: "kecil", text: "Kirim ulang", onclick: async () => { try { await D.kirimVerifikasi(); toast("Email verifikasi dikirim ulang."); } catch (e) { toast(pesanGalat(e)); } } }))));
+}
+async function keluar() { await D.keluar(); S = null; location.hash = "#/"; tampil(); }
+const lencana = k => { const st = status(k); return st === "anggota" ? h("span", { class: "lencana", text: "Divisi Anda" }) : st === "menunggu" ? h("span", { class: "lencana kuning", text: "Menunggu persetujuan" }) : null; };
+
+/* ------------------------------------------------------------ Semua divisi (tanpa login) */
 function halamanBeranda() {
-  const saya = divisiSaya();
-  const sapa = (S.tim ? S.tim.nama : S.profil ? S.profil.nama : "").split(" ")[0];
-  const kartu = d => h("a", { class: "kartu ruang-kartu" + (saya.includes(d.kunci) ? " ikut" : ""), href: "#/divisi/" + d.kunci },
+  const kartu = d => h("a", { class: "kartu ruang-kartu" + (status(d.kunci) === "anggota" ? " ikut" : ""), href: "#/divisi/" + d.kunci },
     h("span", { class: "ruang-ikon", "aria-hidden": "true", text: d.ikon }),
     h("b", { text: d.nama }), h("span", { class: "kecil redup", text: d.ringkas }),
-    saya.includes(d.kunci) ? h("span", { class: "lencana", text: "Divisi Anda" }) : h("span", { class: "kecil tautan", text: "Lihat divisi →" }));
-  const urut = [...DIVISI].sort((a, b) => saya.includes(b.kunci) - saya.includes(a.kunci));
+    lencana(d.kunci) || h("span", { class: "kecil tautan", text: "Lihat divisi →" }));
+  const urut = [...DIVISI].sort((a, b) => !!status(b.kunci) - !!status(a.kunci));
   return [
-    h("div", { class: "kepala-isi" }, h("div", null, h("h1", { text: "Halo" + (sapa ? ", " + sapa : "") + "." }),
-      h("p", { class: "redup", text: saya.length ? "Anda bergabung di " + saya.length + " divisi. Buka divisi untuk berdiskusi dengan anggotanya." : "Pilih divisi yang ingin Anda ikuti. Anda bisa bergabung di lebih dari satu divisi." }))),
-    S.tim ? h("div", { class: "info kecil", text: "Sebagai anggota tim Dareindo, Anda bisa membuka dan menulis di semua divisi." }) : null,
+    h("section", { class: "ruang-pembuka" },
+      h("h1", { text: S ? "Halo, " + namaSaya().split(" ")[0] + "." : "Ruang Kolaborasi." }),
+      h("p", { class: "lead", text: "Ruang kerja bersama untuk memulihkan lahan kritis. Pilih divisi yang sesuai minat Anda, lalu ajukan akses sebagai relawan atau kontributor berbayar." }),
+      h("ol", { class: "ruang-langkah" }, h("li", null, h("b", { text: "Pilih divisi" }), " yang Anda minati."), h("li", null, h("b", { text: "Ajukan akses" }), " sebagai relawan atau kontributor berbayar."), h("li", null, h("b", { text: "Mulai berkolaborasi" }), " di papan diskusi setelah disetujui."))),
+    S && S.tim ? h("div", { class: "info kecil", text: "Sebagai anggota tim Dareindo, Anda bisa membuka dan menulis di semua divisi." }) : null,
     h("div", { class: "ruang-grid" }, urut.map(kartu)),
   ];
 }
+
+/* ------------------------------------------------------------ Satu divisi */
 async function halamanDivisi(d) {
-  const saya = divisiSaya(), ikut = saya.includes(d.kunci), boleh = ikut || !!S.tim;
-  const tombolIkut = h("button", { class: ikut ? "" : "utama", text: ikut ? "Keluar dari divisi" : "Gabung divisi ini", onclick: async () => {
-    tombolIkut.disabled = true;
-    const baru = ikut ? saya.filter(k => k !== d.kunci) : [...saya, d.kunci];
-    try { await D.simpanDivisi(S, baru); S = await D.sesi(); toast(ikut ? "Anda keluar dari " + d.nama + "." : "Selamat bergabung di " + d.nama + "."); tampil(); }
-    catch (e) { toast(pesanGalat(e)); tombolIkut.disabled = false; }
-  } });
+  const st = status(d.kunci);
+  const aksi = st === "anggota" && !S.tim ? h("button", { text: "Keluar dari divisi", onclick: async ev => {
+      if (!confirm("Keluar dari " + d.nama + "?")) return;
+      ev.target.disabled = true; await D.keluarDivisi(S, d.kunci); S = await D.sesi(); toast("Anda keluar dari " + d.nama + "."); tampil();
+    } })
+    : st === "menunggu" ? h("span", { class: "lencana kuning", text: "Menunggu persetujuan" })
+    : !st ? h("a", { class: "tombol utama", href: "#/ajukan/" + d.kunci, text: "Ajukan akses" }) : null;
   const kepala = h("div", { class: "ruang-kepala-divisi" },
     h("a", { href: "#/", class: "kecil", text: "← Semua divisi" }),
-    h("div", { class: "kepala-isi" }, h("div", { class: "baris", style: "gap:14px;align-items:center" }, h("span", { class: "ruang-ikon besar", "aria-hidden": "true", text: d.ikon }), h("div", null, h("h1", { text: d.nama }), h("p", { class: "redup", text: d.ringkas }))), tombolIkut));
+    h("div", { class: "kepala-isi" }, h("div", { class: "baris", style: "gap:14px;align-items:center;flex-wrap:nowrap" }, h("span", { class: "ruang-ikon besar", "aria-hidden": "true", text: d.ikon }), h("div", null, h("h1", { text: d.nama }), h("p", { class: "redup", text: d.ringkas }))), aksi));
   const fokus = h("div", { class: "kotak" }, h("h2", { text: "Fokus kerja" }), h("ul", { class: "ruang-fokus" }, d.fokus.map(f => h("li", { text: f }))));
-  if (!boleh) return [kepala, fokus, h("div", { class: "kotak ruang-kunci" }, h("h2", { text: "Papan diskusi" }), h("p", { class: "redup", text: "Gabung divisi ini untuk membaca dan menulis di papan diskusinya." }))];
-  return [kepala, fokus, await papan(d)];
+  if (st === "anggota") return [kepala, fokus, await papan(d)];
+  const kunci = st === "menunggu"
+    ? h("div", { class: "kotak ruang-kunci" }, h("h2", { text: "Papan diskusi" }),
+        h("p", { class: "redup", text: disetujui().includes(d.kunci) && !S.terverifikasi ? "Akses Anda sudah disetujui. Verifikasi email Anda untuk membuka papan diskusi." : "Pengajuan Anda sedang ditinjau tim Dareindo. Papan diskusi terbuka setelah disetujui." }))
+    : h("div", { class: "kotak ruang-ajak" }, h("h2", { text: "Ingin ikut di divisi ini?" }),
+        h("p", { text: "Ajukan akses sebagai relawan atau kontributor berbayar. Setelah disetujui, Anda bisa membaca dan menulis di papan diskusi divisi ini." }),
+        h("div", { class: "baris" }, h("a", { class: "tombol utama", href: "#/ajukan/" + d.kunci, text: "Ajukan akses sebagai kontributor" })));
+  return [kepala, fokus, kunci];
 }
 async function papan(d) {
   const daftar = h("div", { class: "daftar" });
@@ -193,14 +154,86 @@ async function papan(d) {
   await muat();
   return h("div", { class: "kotak" }, h("div", { class: "baris antara" }, h("h2", { text: "Papan diskusi" }), h("button", { class: "polos kecil", text: "Muat ulang", onclick: muat })), form, daftar);
 }
+
+/* ------------------------------------------------------------ Ajukan akses */
+function halamanAjukan(pilih) {
+  const sudah = diajukan();
+  const galat = h("p", { class: "galat", hidden: true });
+  const kotakDivisi = DIVISI.map(d => h("label", { class: "centang ruang-pilih" },
+    h("input", { type: "checkbox", name: "divisi", value: d.kunci, checked: d.kunci === pilih || sudah.includes(d.kunci), disabled: disetujui().includes(d.kunci) }),
+    h("span", null, d.ikon + " " + d.nama)));
+  const minatAwal = (S && S.profil && S.profil.minat) || "";
+  const pilihMinat = MINAT.map(([k, label, ket]) => h("label", { class: "centang ruang-pilih" },
+    h("input", { type: "radio", name: "minat", value: k, required: true, checked: k === minatAwal }), h("span", null, h("b", { text: label }), h("br"), h("span", { class: "kecil redup", text: ket }))));
+  const pesan = h("textarea", { name: "pesan", maxlength: 1000, rows: 3, placeholder: "Keahlian, pengalaman, atau waktu yang bisa Anda berikan (opsional)", value: (S && S.profil && S.profil.pesan) || "" });
+  const nama = h("input", { required: true, minlength: 2, maxlength: 80, autocomplete: "name", id: "nama" });
+  const email = h("input", { type: "email", required: true, autocomplete: "username", id: "email" });
+  const sandi = h("input", { type: "password", required: true, minlength: 8, autocomplete: "new-password", id: "sandi" });
+  const tombol = h("button", { class: "utama", type: "submit", text: "Kirim pengajuan" });
+  const form = h("form", { class: "formulir", onsubmit: async ev => {
+    ev.preventDefault(); galat.hidden = true;
+    const divisi = [...form.querySelectorAll("input[name=divisi]:checked")].map(i => i.value);
+    if (!divisi.length) { galat.textContent = "Pilih minimal satu divisi."; galat.hidden = false; return; }
+    const isian = { divisi, minat: form.querySelector("input[name=minat]:checked").value, pesan: pesan.value.trim() };
+    tombol.disabled = true;
+    try {
+      if (S) { await D.ajukan(S, isian); S = await D.sesi(); }
+      else S = await D.daftar(nama.value.trim(), email.value.trim(), sandi.value, isian);
+      $("#app main").replaceChildren(terkirim());
+    } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
+    finally { tombol.disabled = false; }
+  } },
+    h("fieldset", { class: "ruang-set" }, h("legend", { text: "Divisi yang Anda minati" }), h("div", { class: "ruang-pilihan" }, kotakDivisi)),
+    h("fieldset", { class: "ruang-set" }, h("legend", { text: "Anda tertarik sebagai" }), h("div", { class: "ruang-pilihan tiga" }, pilihMinat)),
+    h("label", null, "Ceritakan sedikit tentang Anda", pesan),
+    S ? null : h("fieldset", { class: "ruang-set" }, h("legend", { text: "Buat akun" }),
+      h("p", { class: "kecil redup" }, "Akun dipakai untuk masuk ke papan diskusi setelah disetujui. Sudah punya akun? ", h("a", { href: "#/masuk", text: "Masuk dulu" }), "."),
+      h("div", { class: "dua" }, h("label", null, "Nama lengkap", nama), h("label", null, "Email", email)),
+      h("label", null, "Kata sandi (minimal 8 karakter)", sandi),
+      h("label", { class: "centang" }, h("input", { type: "checkbox", required: true }), h("span", null, "Saya setuju dengan ", h("a", { href: "/syarat/", target: "_blank", text: "Syarat" }), " dan ", h("a", { href: "/privasi/", target: "_blank", text: "Kebijakan Privasi" }), ". Nama saya terlihat oleh anggota divisi yang sama."))),
+    galat, h("div", { class: "baris" }, tombol, h("a", { href: pilih ? "#/divisi/" + pilih : "#/", class: "kecil", text: "Batal" })));
+  return [h("a", { href: pilih ? "#/divisi/" + pilih : "#/", class: "kecil", text: "← Kembali" }),
+    h("div", { class: "kepala-isi" }, h("div", null, h("h1", { text: "Ajukan akses sebagai kontributor" }), h("p", { class: "redup", text: "Tim Dareindo meninjau setiap pengajuan. Kami menghubungi Anda lewat email." }))),
+    h("div", { class: "kotak" }, form)];
+}
+function terkirim() {
+  return h("div", { class: "kotak ruang-terkirim" }, h("span", { class: "ruang-ikon besar", "aria-hidden": "true", text: "🌱" }),
+    h("h1", { text: "Pengajuan terkirim." }),
+    h("p", { text: "Terima kasih. Tim Dareindo akan meninjau pengajuan Anda dan mengabari lewat email. Setelah disetujui, papan diskusi divisi terbuka untuk Anda." }),
+    S && !S.terverifikasi && !S.tim ? h("p", { class: "info kecil" }, "Sementara itu, verifikasi email Anda lewat tautan yang kami kirim ke ", h("b", { text: S.email }), ".") : null,
+    h("div", { class: "baris" }, h("a", { class: "tombol utama", href: "#/", text: "Kembali ke semua divisi" })));
+}
+
+/* ------------------------------------------------------------ Masuk & profil */
+function halamanMasuk() {
+  const galat = h("p", { class: "galat", hidden: true });
+  const email = h("input", { type: "email", required: true, autocomplete: "username", id: "email" });
+  const sandi = h("input", { type: "password", required: true, autocomplete: "current-password", id: "sandi" });
+  const tombol = h("button", { class: "utama", type: "submit", text: "Masuk" });
+  const form = h("form", { class: "formulir", onsubmit: async ev => {
+    ev.preventDefault(); galat.hidden = true; tombol.disabled = true;
+    try { S = await D.masuk(email.value.trim(), sandi.value); location.hash = "#/"; tampil(); }
+    catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
+    finally { tombol.disabled = false; }
+  } }, h("label", null, "Email", email), h("label", null, "Kata sandi", sandi), galat, tombol);
+  const lupa = h("button", { type: "button", class: "polos kecil", text: "Lupa kata sandi?", onclick: async () => {
+    if (!email.value.trim()) { galat.textContent = "Isi email Anda dulu, lalu tekan Lupa kata sandi."; galat.hidden = false; return; }
+    try { await D.lupaSandi(email.value.trim()); toast("Jika email terdaftar, tautan atur ulang sandi sudah dikirim."); } catch (e) { galat.textContent = pesanGalat(e); galat.hidden = false; }
+  } });
+  return [h("div", { class: "kotak ruang-masuk" }, h("h1", { text: "Masuk" }),
+    h("p", { class: "redup", text: "Untuk kontributor yang sudah mengajukan akses, dan anggota tim Dareindo." }), form,
+    h("div", { class: "baris antara" }, lupa, h("span", { class: "kecil" }, "Belum punya akun? ", h("a", { href: "#/ajukan", text: "Ajukan akses" }))))];
+}
 function halamanProfil() {
   if (S.tim && !S.profil) return [h("div", { class: "kepala-isi" }, h("h1", { text: "Profil" })), h("div", { class: "kotak" }, h("p", null, "Nama Anda diambil dari profil di ", h("a", { href: "/tim/#/profil", text: "aplikasi tim" }), "."))];
-  const nama = h("input", { required: true, minlength: 2, maxlength: 80, value: S.profil.nama });
+  const nama = h("input", { required: true, minlength: 2, maxlength: 80, value: S.profil ? S.profil.nama : "" });
+  const baris = k => CARI[k] && h("a", { class: "butir ruang-butir-divisi", href: "#/divisi/" + k }, h("span", { text: CARI[k].ikon + " " + CARI[k].nama }), lencana(k));
   return [h("div", { class: "kepala-isi" }, h("div", null, h("h1", { text: "Profil" }), h("p", { class: "redup", text: S.email }))),
-    h("form", { class: "kotak formulir", onsubmit: async ev => { ev.preventDefault(); await D.ubahNama(nama.value.trim()); S = await D.sesi(); toast("Nama disimpan."); tampil(); } },
-      h("label", null, "Nama yang terlihat di papan diskusi", nama), h("div", { class: "baris" }, h("button", { class: "utama", text: "Simpan" }))),
-    h("div", { class: "kotak" }, h("h2", { text: "Divisi Anda" }),
-      divisiSaya().length ? h("div", { class: "baris" }, divisiSaya().map(k => CARI[k] && h("a", { class: "tombol kecil", href: "#/divisi/" + k, text: CARI[k].ikon + " " + CARI[k].nama }))) : h("p", { class: "redup", text: "Belum ada. Pilih divisi di halaman utama." })),
+    S.profil ? h("form", { class: "kotak formulir", onsubmit: async ev => { ev.preventDefault(); await D.ubahNama(nama.value.trim()); S = await D.sesi(); toast("Nama disimpan."); tampil(); } },
+      h("label", null, "Nama yang terlihat di papan diskusi", nama), h("div", { class: "baris" }, h("button", { class: "utama", text: "Simpan" }))) : null,
+    h("div", { class: "kotak" }, h("div", { class: "baris antara" }, h("h2", { text: "Divisi Anda" }), h("a", { class: "tombol kecil", href: "#/ajukan", text: "+ Ajukan divisi lain" })),
+      S.profil && S.profil.minat ? h("p", { class: "kecil redup", text: "Tertarik sebagai: " + NAMA_MINAT[S.profil.minat] }) : null,
+      diajukan().length ? h("div", { class: "daftar" }, diajukan().map(baris)) : h("p", { class: "redup", text: "Belum ada. Pilih divisi di halaman utama." })),
     h("p", { class: "kecil redup" }, "Ingin menghapus akun? Kirim email ke ", h("a", { href: "mailto:contribute@dareindo.com", text: "contribute@dareindo.com" }), ".")];
 }
 

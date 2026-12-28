@@ -1,8 +1,8 @@
 // Aplikasi alur kerja tim Dareindo: sambutan, masuk, dasbor anggota dan admin.
 // Rute memakai hash (#/jam, #/tugas, ...) agar berjalan di GitHub Pages tanpa server.
-import { buatData, PERAN, MAKS_JAM } from "./data.js?v=2026122801";
-import { halamanKontributor } from "./kontributor.js?v=2026122801";
-import { DIVISI } from "/ruang/divisi.js?v=2026122801";
+import { buatData, PERAN, MAKS_JAM } from "./data.js?v=2026122802";
+import { halamanKontributor } from "./kontributor.js?v=2026122802";
+import { DIVISI } from "/ruang/divisi.js?v=2026122802";
 
 const J = 3600e3, H = 864e5, WIB = 7 * J;
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
@@ -132,13 +132,26 @@ const HALAMAN = {
   async "admin-kolaborator"() {
     const list = await D.kolaborator.daftar();
     const nm = Object.fromEntries(DIVISI.map(d => [d.kunci, d.ikon + " " + d.nama]));
-    const per = DIVISI.map(d => [d, list.filter(k => (k.divisi || []).includes(d.kunci)).length]);
-    return [kepala("Ruang Kolaborasi", "Orang yang mendaftar sendiri di dareindo.com/ruang/. Mereka hanya bisa membuka papan divisi yang mereka ikuti, tidak bisa melihat data tim.", h("a", { class: "tombol", href: "/ruang/", text: "Buka Ruang Kolaborasi" })),
-      h("div", { class: "kotak" }, h("h2", { text: "Anggota per divisi" }), h("div", { class: "baris" }, per.map(([d, n]) => h("span", { class: "lencana", text: d.ikon + " " + d.nama + ": " + n })))),
-      h("div", { class: "kotak" }, h("h2", null, "Pendaftar ", h("span", { class: "redup", text: "(" + list.length + ")" })),
-        list.length ? h("div", { class: "tabelwrap" }, h("table", null, h("thead", null, h("tr", null, ["Nama", "Email", "Divisi", "Terdaftar"].map(t => h("th", { text: t })))),
-          h("tbody", null, list.map(k => h("tr", null, h("td", { text: k.nama }), h("td", null, h("a", { href: "mailto:" + k.email, text: k.email })), h("td", { class: "kecil", text: (k.divisi || []).map(x => nm[x] || x).join(", ") || "–" }), h("td", { class: "kecil", text: k.dibuat ? tgl(k.dibuat) : "" }))))))
-          : h("p", { class: "kosong", text: "Belum ada pendaftar." }))];
+    const MINAT = { relawan: "Relawan", berbayar: "Kontributor berbayar", keduanya: "Relawan atau berbayar" };
+    const tunggu = k => (k.divisi || []).filter(x => !(k.akses || []).includes(x));
+    const ubah = async (k, u, pesan) => { try { await D.kolaborator.ubah(k.id, u); toast(pesan); tampil(); } catch (e) { toast(pesanGalat(e)); } };
+    const kartu = k => h("div", { class: "butir" },
+      h("div", null, h("b", { text: k.nama }), " ", h("a", { class: "kecil", href: "mailto:" + k.email, text: k.email }),
+        h("p", { class: "kecil" }, (k.divisi || []).map(x => h("span", { class: "lencana" + ((k.akses || []).includes(x) ? "" : " kuning"), style: "margin:2px 4px 2px 0", text: (nm[x] || x) + ((k.akses || []).includes(x) ? "" : " · menunggu") }))),
+        h("p", { class: "kecil redup", text: [MINAT[k.minat] || "", k.dibuat ? "mendaftar " + tgl(k.dibuat) : ""].filter(Boolean).join(" · ") }),
+        k.pesan ? h("p", { class: "kecil", text: "“" + k.pesan + "”" }) : null),
+      h("div", { class: "aksi" },
+        tunggu(k).length ? [
+          h("button", { class: "utama kecil", text: "Setujui", onclick: () => ubah(k, { akses: [...new Set([...(k.akses || []), ...k.divisi])] }, k.nama + " disetujui. Kabari lewat email.") }),
+          h("button", { class: "polos kecil bahaya", text: "Tolak", onclick: () => { if (confirm("Tolak pengajuan " + k.nama + " untuk " + tunggu(k).map(x => nm[x]).join(", ") + "?")) ubah(k, { divisi: k.divisi.filter(x => (k.akses || []).includes(x)) }, "Pengajuan ditolak."); } })]
+        : (k.akses || []).length ? h("button", { class: "polos kecil bahaya", text: "Cabut akses", onclick: () => { if (confirm("Cabut semua akses " + k.nama + "?")) ubah(k, { akses: [] }, "Akses dicabut."); } }) : null));
+    const menunggu = list.filter(k => tunggu(k).length), aktifL = list.filter(k => !tunggu(k).length && (k.akses || []).length);
+    return [kepala("Ruang Kolaborasi", "Pengajuan dari dareindo.com/ruang/. Yang disetujui bisa membuka papan diskusi divisinya, tidak bisa melihat data tim.", h("a", { class: "tombol", href: "/ruang/", text: "Buka Ruang Kolaborasi" })),
+      h("div", { class: "kotak" }, h("h2", null, "Menunggu persetujuan ", h("span", { class: "redup", text: "(" + menunggu.length + ")" })),
+        menunggu.length ? h("div", { class: "daftar" }, menunggu.map(kartu)) : h("p", { class: "kosong", text: "Tidak ada pengajuan baru." })),
+      h("div", { class: "kotak" }, h("h2", null, "Kontributor aktif ", h("span", { class: "redup", text: "(" + aktifL.length + ")" })),
+        h("div", { class: "baris" }, DIVISI.map(d => h("span", { class: "lencana", text: d.ikon + " " + d.nama + ": " + aktifL.filter(k => k.akses.includes(d.kunci) && k.divisi.includes(d.kunci)).length }))),
+        aktifL.length ? h("div", { class: "daftar" }, aktifL.map(kartu)) : h("p", { class: "kosong", text: "Belum ada." }))];
   },
   async dasbor() {
     const ws = awalMinggu(Date.now());

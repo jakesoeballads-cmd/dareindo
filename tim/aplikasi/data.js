@@ -2,7 +2,7 @@
 //  - Firebase (jika konfigurasi.js terisi): login email + sandi (Firebase Auth) dan database Firestore.
 //    Foto laporan disimpan di Firestore dalam ukuran kecil agar tetap di paket gratis (tanpa Storage).
 //  - Demo (jika kosong): semua disimpan di localStorage browser ini, untuk pratinjau saja.
-import { FIREBASE } from "./konfigurasi.js?v=2026122801";
+import { FIREBASE } from "./konfigurasi.js?v=2026122802";
 
 export const PERAN = ["Web Developer", "Koordinator Lapangan", "HR", "Marketing"];
 export const MAKS_JAM = 16 * 3600e3;
@@ -14,7 +14,7 @@ export async function buatData() {
 
 /* ------------------------------------------------------------------ Firebase */
 async function dataFirebase() {
-  const F = await import("./firebase-sdk.js?v=2026122801");
+  const F = await import("./firebase-sdk.js?v=2026122802");
   const app = F.initializeApp(FIREBASE);
   const auth = F.getAuth(app);
   const db = F.initializeFirestore(app, {});
@@ -69,6 +69,7 @@ async function dataFirebase() {
     },
     kolaborator: {
       daftar: async () => (await semua(col("kolaborator"))).map(k => ({ ...k, dibuat: k.dibuat && k.dibuat.toMillis ? k.dibuat.toMillis() : null })).sort((a, b) => (b.dibuat || 0) - (a.dibuat || 0)),
+      ubah: async (id, u) => F.updateDoc(ref("kolaborator", id), u),
     },
     jam: {
       // Jam disimpan per anggota (anggota/{uid}/jam) agar kueri rentang waktu tidak butuh indeks gabungan.
@@ -225,7 +226,10 @@ function dataDemo() {
       ubah: async (i, u) => { Object.assign(db.anggota.find(a => a.id === i), u); simpan(); return tunda(); },
       aturUlangSandi: async () => tunda({ emailTerkirim: true, demo: true }),
     },
-    kolaborator: { daftar: async () => tunda([{ id: "k1", nama: "Dewi Anggraini", email: "dewi@contoh.id", divisi: ["restorasi", "komunikasi"], dibuat: Date.now() - 864e5 }]) },
+    kolaborator: {
+      daftar: async () => tunda((db.kolaborator_ruang ||= [{ id: "k1", nama: "Dewi Anggraini", email: "dewi@contoh.id", divisi: ["restorasi", "komunikasi"], akses: ["restorasi"], minat: "relawan", pesan: "Pernah ikut penanaman mangrove.", dibuat: Date.now() - 864e5 }])),
+      ubah: async (i, u) => { Object.assign(db.kolaborator_ruang.find(k => k.id === i), u); simpan(); return tunda(); },
+    },
     jam: {
       daftar: async ({ userId, dari, sampai }) => tunda(db.jam.filter(j => (lihatSemua() || j.user_id === db.sesi) && (!userId || j.user_id === userId) && j.mulai >= dari - MAKS_JAM && j.mulai < sampai).sort((a, b) => b.mulai - a.mulai)),
       berjalan: async () => tunda(db.jam.find(j => j.user_id === db.sesi && !j.selesai) || null),
